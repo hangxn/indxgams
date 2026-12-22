@@ -47,3 +47,12 @@ Format per game (wajib: `name`, `downloadUrl` ke Google Play):
 ## Teknologi
 
 HTML, CSS, dan JavaScript di `index.html`, gambar di folder `assets/`, katalog tambahan di `games.json`, di-hosting dengan GitHub Pages.
+
+## Fitur lanjutan
+
+- 🔎 Pencarian fuzzy + pencarian terakhir, sort rating/unduhan/nama/ukuran
+- 🌟 Pilihan Hari Ini, rail Sedang Tren, Terakhir Dilihat
+- ⚖️ Bandingkan 2 game berdampingan, bagikan/salin link, game serupa
+- 📲 PWA: bisa di-install, tetap jalan offline (service worker)
+- ⌨️ Pintasan keyboard: `/` cari, `Esc` tutup, panah navigasi katalog
+- 🛡️ CSP ketat (script hanya dari file sendiri), panel privasi dengan jeda setelah 5x sandi salah + kunci otomatis
