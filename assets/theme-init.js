@@ -137,8 +137,17 @@
       };
       vars._surfaceHex = hexOf(h, s * 0.25, 0.985);
     }
-    /* Aksen di atas foto hero (selalu gelap) harus terang di kedua mode. */
-    vars["--hero-accent"] = css(h, s, 0.72);
+    /* Aksen hero: hero kini permukaan tonal tema (primary-container).
+       Geser aksen dari primary sampai kontrasnya vs container >= 4,9:1
+       di kedua mode, untuk seed/custom apa pun. */
+    var container = dark ? hslToRgb(h, s * 0.7, 0.23) : hslToRgb(h, s * 0.75, 0.90);
+    var al = pl;
+    if (dark) {
+      while (al < 0.95 && contrast(container, hslToRgb(h, s, al)) < 4.9) al += 0.02;
+    } else {
+      while (al > 0.05 && contrast(container, hslToRgb(h, s, al)) < 4.9) al -= 0.02;
+    }
+    vars["--hero-accent"] = css(h, s, al);
     return vars;
   }
 

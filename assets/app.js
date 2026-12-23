@@ -547,7 +547,7 @@
      Sandi tidak pernah ditulis di kode — hanya hash SHA-256-nya.
      Ini gerbang tambahan di tampilan; keamanan aslinya tetap login
      GitHub sebagai hangxn untuk mengubah games.json. */
-  var ADMIN_HASH = "b010746310e45eed49c86c744a477d4380d68a0dbd0539bb21a44f4346f12d86";
+  var ADMIN_HASH = "a6d8d576cc05aecba3b282d34772686ed11e3cba2b3a098180648abb57cf51c9";
   var UNLOCK_KEY = "indxgams-panel-unlocked";
   var adminDialog = $("#adminDialog");
   var lockView = $("#lockView");
