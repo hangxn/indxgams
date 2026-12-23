@@ -255,7 +255,7 @@
       if(!catalogLoaded && !state.query && !state.favOnly){
         grid.innerHTML =
           '<div class="empty">' +
-            '<span class="ms" aria-hidden="true">sports_esports</span>' +
+            '<span class="empty-art" aria-hidden="true"><span class="ms fill">sports_esports</span></span>' +
             "<h3>Memuat katalog\u2026</h3>" +
             "<p>Mengambil daftar game terbaru indxgams.</p>" +
           "</div>";
@@ -264,15 +264,21 @@
       if(!GAMES.length){
         grid.innerHTML =
           '<div class="empty">' +
-            '<span class="ms" aria-hidden="true">sports_esports</span>' +
-            "<h3>Belum ada game</h3>" +
-            "<p>Pemilik indxgams sedang menambahkan game satu per satu. Game yang sudah ditambahkan akan tampil di sini.</p>" +
+            '<span class="empty-art" aria-hidden="true">' +
+              '<span class="ms fill empty-main">sports_esports</span>' +
+              '<span class="ms fill empty-badge b1">swords</span>' +
+              '<span class="ms fill empty-badge b2">paragliding</span>' +
+              '<span class="ms fill empty-badge b3">sports_soccer</span>' +
+            "</span>" +
+            "<h3>Katalog sedang disiapkan</h3>" +
+            "<p>Pemilik indxgams menambahkan game satu per satu. Game pertama yang ditambahkan akan langsung tampil di sini, lengkap dengan tombol download ke Google Play resmi.</p>" +
+            '<button class="btn btn-tonal btn-small" id="emptyAdmin" type="button"><span class="ms" aria-hidden="true">lock</span>Panel pemilik</button>' +
           "</div>";
         return;
       }
       grid.innerHTML =
         '<div class="empty">' +
-          '<span class="ms" aria-hidden="true">search_off</span>' +
+          '<span class="empty-art small" aria-hidden="true"><span class="ms fill empty-main">search_off</span></span>' +
           "<h3>" + (state.favOnly ? "Belum ada favorit" : "Game tidak ditemukan") + "</h3>" +
           "<p>" + (state.favOnly
             ? "Ketuk ikon hati di kartu game untuk menyimpannya di sini."
@@ -322,6 +328,7 @@
     var det = e.target.closest("[data-detail]");
     if(det){ openDetail(det.getAttribute("data-detail")); return; }
     if(e.target.closest("#resetFilter")) resetFilters();
+    if(e.target.closest("#emptyAdmin")) openAdmin();
   });
 
   function resetFilters(){
@@ -393,7 +400,7 @@
     state.favOnly = !state.favOnly;
     syncFavUI();
     render();
-    document.getElementById("katalog").scrollIntoView({ behavior:"smooth" });
+    document.getElementById("katalog").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
   }
   $("#favToggle").addEventListener("click", showFavorites);
   $("#favNav").addEventListener("click", showFavorites);
@@ -1059,7 +1066,7 @@
     return '<h4 class="sheet-subhead">Game serupa</h4><div class="similar-row">' + sim.map(function(x){
       return '<button class="similar-card" type="button" data-similar="' + esc(x.id) + '" aria-label="Lihat detail ' + esc(x.name) + '">' +
         '<span class="sc-cover' + (hasArt(x) ? "" : " plain") + '">' + coverImg(x, "cover-img") + '</span>' +
-        '<b>' + esc(x.name) + '</b><small>★ ' + esc(x.rating) + ' • ' + esc(x.genre) + '</small></button>';
+        '<b>' + esc(x.name) + '</b><small><span class="ms fill star" aria-hidden="true">star</span> ' + esc(x.rating) + ' \u2022 ' + esc(x.genre) + '</small></button>';
     }).join("") + '</div>';
   }
 
@@ -1173,14 +1180,14 @@
         row("Kategori", g.genre, false) +
         row("Mode", g.mode, false) +
         row("Developer", g.dev, false) +
-        '<a class="dl-btn" style="margin-top:14px" href="' + esc(g.url) + '" target="_blank" rel="noopener noreferrer"><span class="ms" aria-hidden="true">download</span>Download</a>' +
+        '<a class="dl-btn cmp-dl" href="' + esc(g.url) + '" target="_blank" rel="noopener noreferrer"><span class="ms" aria-hidden="true">download</span>Download</a>' +
         '</div></div>';
     }
     $("#compareSheet").innerHTML =
       '<h3 id="compareTitle">Bandingkan game</h3>' +
-      '<p style="color:var(--on-surface-variant);margin:0">Yang unggul di tiap baris ditandai warna tema.</p>' +
+      '<p class="compare-sub">Yang unggul di tiap baris ditandai warna tema.</p>' +
       '<div class="compare-grid">' + col(a, b) + col(b, a) + '</div>' +
-      '<div class="admin-actions" style="margin-top:20px"><button class="btn btn-tonal" type="button" id="compareClose">Tutup</button></div>';
+      '<div class="admin-actions compare-actions"><button class="btn btn-tonal" type="button" id="compareClose">Tutup</button></div>';
     $("#compareClose").addEventListener("click", function(){ $("#compareDialog").close(); });
     var cd = $("#compareDialog");
     if(!cd.open) cd.showModal();
@@ -1282,7 +1289,7 @@
   function syncOnline(showToast){
     var pill = $("#offlinePill");
     if(pill) pill.hidden = navigator.onLine;
-    if(showToast) toast(navigator.onLine ? "Koneksi kembali. Selamat mabar!" : "Kamu offline. Katalog tetap bisa dibuka.", navigator.onLine ? "wifi" : "wifi_off");
+    if(showToast) toast(navigator.onLine ? "Koneksi kembali. Selamat mabar!" : "Kamu offline. Sambungkan internet untuk memuat katalog.", navigator.onLine ? "wifi" : "wifi_off");
   }
   window.addEventListener("online", function(){ syncOnline(true); });
   window.addEventListener("offline", function(){ syncOnline(true); });
@@ -1299,7 +1306,14 @@
     toast("Ada yang tidak beres di halaman ini.", "error", "Muat ulang", function(){ window.location.reload(); });
   });
 
-  /* ---------- PWA (hanya di GitHub Pages) + tombol pasang ---------- */
+  /* ---------- tombol pasang + pembersihan otomatis (GitHub Pages) ----------
+     indxgams TIDAK memakai service worker lagi: katalog selalu diambil
+     segar dari jaringan, jadi game yang dihapus pemilik tidak akan
+     nyangkut di HP pengunjung. HP yang masih memegang service worker
+     dan cache versi lama dibersihkan otomatis di sini: semua registrasi
+     di-unregister, semua cache dihapus, lalu halaman dimuat ulang SEKALI
+     (dijaga flag sessionStorage) hanya jika memang ada sisa lama yang
+     dibersihkan. Pengunjung baru tidak mengalami reload apa pun. */
   var deferredInstall = null;
   window.addEventListener("beforeinstallprompt", function(e){
     e.preventDefault();
@@ -1318,33 +1332,50 @@
     var manifest = document.createElement("link");
     manifest.rel = "manifest"; manifest.href = "manifest.webmanifest";
     document.head.appendChild(manifest);
-    if("serviceWorker" in navigator){
-      /* HP yang masih memegang service worker lama (kode + katalog lama)
-         harus sembuh sendiri: cek update tiap muat, dan saat SW baru
-         mengambil alih, muat ulang otomatis SEKALI per sesi. Update
-         berikutnya di sesi yang sama cukup snackbar. */
-      var hadController = !!navigator.serviceWorker.controller;
-      var swHandled = false;
-      navigator.serviceWorker.addEventListener("controllerchange", function(){
-        if(!hadController || swHandled) return;
-        swHandled = true;
-        var reloaded = false;
-        try { reloaded = sessionStorage.getItem("indxgams-sw-reloaded-v6") === "1"; } catch(err){}
-        if(reloaded){
-          toast("Versi baru indxgams tersedia.", "refresh", "Muat ulang", function(){ window.location.reload(); });
-          return;
+    (function cleanLegacyServiceWorker(){
+      var jobs = [];
+      var found = false;
+      try { sessionStorage.removeItem("indxgams-sw-reloaded-v6"); } catch(err){}
+      /* kunci penyimpanan era katalog lama yang tidak dikenal lagi ikut
+         dibuang; tema, favorit, dan riwayat yang masih dipakai dipertahankan
+         (favorit/riwayat game yang sudah tidak ada di katalog di-prune
+         terpisah setelah games.json termuat). */
+      try {
+        var keepKeys = { "indxgams-theme":1, "indxgams-favorites":1,
+          "indxgams-recent-searches":1, "indxgams-recently-viewed":1 };
+        var staleKeys = [];
+        for(var i = 0; i < localStorage.length; i++){
+          var k = localStorage.key(i);
+          if(k && k.indexOf("indxgams-") === 0 && !keepKeys[k]) staleKeys.push(k);
         }
-        try { sessionStorage.setItem("indxgams-sw-reloaded-v6", "1"); } catch(err){}
-        window.location.reload();
-      });
-      function registerSW(){
-        navigator.serviceWorker.register("sw.js").then(function(reg){
-          if(reg && reg.update) reg.update().catch(function(){});
-        }).catch(function(){});
+        staleKeys.forEach(function(k){ localStorage.removeItem(k); });
+      } catch(err){}
+      if("serviceWorker" in navigator && navigator.serviceWorker.getRegistrations){
+        jobs.push(navigator.serviceWorker.getRegistrations().then(function(regs){
+          if(regs.length) found = true;
+          return Promise.all(regs.map(function(reg){
+            return reg.unregister().catch(function(){ return false; });
+          }));
+        }).catch(function(){}));
       }
-      if(document.readyState === "complete") registerSW();
-      else window.addEventListener("load", registerSW);
-    }
+      if(window.caches && caches.keys){
+        jobs.push(caches.keys().then(function(keys){
+          if(keys.length) found = true;
+          return Promise.all(keys.map(function(key){
+            return caches.delete(key).catch(function(){ return false; });
+          }));
+        }).catch(function(){}));
+      }
+      if(!jobs.length) return;
+      Promise.all(jobs).then(function(){
+        if(!found) return;
+        var cleaned = false;
+        try { cleaned = sessionStorage.getItem("indxgams-cleaned-v7") === "1"; } catch(err){}
+        if(cleaned) return;
+        try { sessionStorage.setItem("indxgams-cleaned-v7", "1"); } catch(err){}
+        window.location.reload();
+      }).catch(function(){});
+    })();
   }
 
 

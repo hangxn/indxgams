@@ -131,8 +131,8 @@ nav.main+.bar-actions{margin-left:8px}
   background:var(--primary-container);color:var(--on-primary-container);
   font-weight:500;font-size:.82rem;white-space:nowrap}
 .hero-chip .ms{font-size:17px}
-.hero h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.1;letter-spacing:-.02em;
-  margin:14px 0 10px;font-weight:700}
+.hero h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.08;letter-spacing:-.025em;
+  margin:14px 0 10px;font-weight:700;text-wrap:balance}
 .hero h1 .grad{color:var(--hero-accent)}
 .hero p{font-size:1rem;color:rgba(255,255,255,.92);margin:0 0 20px;max-width:46ch;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -192,7 +192,7 @@ nav.main+.bar-actions{margin-left:8px}
 section{margin-top:44px;scroll-margin-top:calc(var(--appbar-h) + 152px)}
 #cara,#faq{content-visibility:auto;contain-intrinsic-size:auto 720px}
 .sec-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
-.sec-head h2{font-size:clamp(1.4rem,3.6vw,2rem);letter-spacing:-.02em;margin:0;font-weight:700;
+.sec-head h2{font-size:clamp(1.4rem,3.6vw,2rem);letter-spacing:-.02em;margin:0;font-weight:700;text-wrap:balance;
   display:flex;align-items:center;gap:13px}
 .sec-head h2 .bubble{width:44px;height:44px;border-radius:14px;flex:none;
   background:var(--primary-container);color:var(--on-primary-container);display:grid;place-items:center}
@@ -250,6 +250,7 @@ section{margin-top:44px;scroll-margin-top:calc(var(--appbar-h) + 152px)}
   border-radius:16px;overflow:hidden;display:flex;flex-direction:column;
   transition:background-color .2s var(--ease),box-shadow .2s var(--ease),transform .2s var(--ease)}
 .card:hover{background:var(--surface-container);box-shadow:var(--shadow-1);transform:translateY(-2px)}
+.card:focus-within{box-shadow:0 0 0 2px var(--primary)}
 .cover{position:relative;aspect-ratio:16/10;overflow:hidden;background:var(--surface-high);flex:none}
 .cover-img,.sheet-cover-img,.thumb-img{position:absolute;inset:0;width:100%;height:100%;
   object-fit:cover;object-position:50% 38%;display:block}
@@ -296,11 +297,25 @@ section{margin-top:44px;scroll-margin-top:calc(var(--appbar-h) + 152px)}
 .compare-btn:hover,.detail-btn:hover{background:var(--surface-high);color:var(--on-surface)}
 .compare-btn.on{background:var(--secondary-container);color:var(--on-secondary-container);
   border-color:transparent}
-.empty{grid-column:1/-1;text-align:center;padding:52px 24px;border-radius:16px;
-  background:var(--surface-low);border:1px dashed var(--outline);color:var(--on-surface-variant)}
-.empty .ms{font-size:52px;color:var(--primary)}
-.empty h3{color:var(--on-surface);margin:12px 0 6px;font-size:1.25rem}
-.empty p{margin:0 auto 20px;max-width:52ch}
+.empty{grid-column:1/-1;text-align:center;padding:56px 24px 48px;border-radius:24px;
+  background:var(--surface-low);border:1px solid var(--outline-variant);
+  color:var(--on-surface-variant)}
+.empty-art{position:relative;display:grid;place-items:center;width:112px;height:112px;
+  margin:0 auto;border-radius:36px;background:var(--primary-container);
+  color:var(--on-primary-container)}
+.empty-art.small{width:88px;height:88px;border-radius:28px}
+.empty-art .empty-main{font-size:56px}
+.empty-art.small .empty-main{font-size:44px}
+.empty-badge{position:absolute;width:40px;height:40px;border-radius:14px;display:grid;
+  place-items:center;font-size:21px;background:var(--secondary-container);
+  color:var(--on-secondary-container);box-shadow:var(--shadow-1)}
+.empty-badge.b1{left:-20px;top:6px;transform:rotate(-8deg)}
+.empty-badge.b2{right:-20px;top:16px;transform:rotate(8deg)}
+.empty-badge.b3{right:-8px;bottom:-16px;transform:rotate(-5deg)}
+.empty h3{color:var(--on-surface);margin:26px 0 8px;font-size:1.4rem;
+  letter-spacing:-.02em;text-wrap:balance}
+.empty p{margin:0 auto 22px;max-width:52ch;line-height:1.6}
+.empty .btn{margin-inline:auto}
 
 /* ============ Top chart (list) ============ */
 .chart{background:var(--surface-low);border:1px solid var(--outline-variant);
@@ -321,7 +336,9 @@ section{margin-top:44px;scroll-margin-top:calc(var(--appbar-h) + 152px)}
 .chart-meta .star{color:var(--star);vertical-align:-3px;font-size:17px}
 .chart-empty{display:flex;align-items:center;gap:14px;padding:20px 18px;
   color:var(--on-surface-variant)}
-.chart-empty .ms{font-size:32px;color:var(--primary);flex:none}
+.chart-empty .ms{font-size:32px;color:var(--on-primary-container);flex:none;
+  width:52px;height:52px;border-radius:16px;background:var(--primary-container);
+  display:grid;place-items:center}
 .chart-empty p{margin:0}
 
 /* ============ Steps / safety / FAQ ============ */
@@ -377,7 +394,7 @@ footer{margin-top:56px;border-top:1px solid var(--outline-variant);padding:30px 
 .bottom-nav .ms{font-size:24px;line-height:1;position:relative;z-index:1}
 .bottom-nav .nav-badge{top:0;right:calc(50% - 26px);z-index:2}
 .bottom-nav a:hover,.bottom-nav button:hover{color:var(--on-surface)}
-.bottom-nav .active{color:var(--on-surface)}
+.bottom-nav .active{color:var(--on-surface);font-weight:700}
 .bottom-nav .active .ms{color:var(--on-secondary-container)}
 
 /* FAB kembali ke atas */
@@ -435,6 +452,9 @@ html[data-mode="dark"] .toast .ms{color:var(--on-primary)}
 .cmp-row span{color:var(--on-surface-variant);font-weight:500;flex:none}
 .cmp-row b{text-align:right;min-width:0;overflow-wrap:anywhere}
 .cmp-row b.win{color:var(--primary)}
+.compare-sub{color:var(--on-surface-variant);margin:0}
+.cmp-dl{margin-top:14px}
+.compare-actions{margin-top:20px}
 
 /* ============ Dialog / bottom sheet ============ */
 dialog{border:0;padding:0;background:transparent;color:var(--on-surface);
@@ -450,7 +470,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .sheet-cover .big-icon .ms{font-size:56px}
 .sheet-handle{display:none;position:absolute;top:8px;left:50%;transform:translateX(-50%);
   width:36px;height:4px;border-radius:999px;background:rgba(255,255,255,.75);z-index:2}
-.sheet-close,.sheet-fav{position:absolute;top:12px;z-index:2;width:40px;height:40px;border-radius:50%;
+.sheet-close,.sheet-fav{position:absolute;top:10px;z-index:2;width:44px;height:44px;border-radius:50%;
   border:0;background:var(--surface);color:var(--on-surface);display:grid;place-items:center;
   box-shadow:var(--shadow-1);transition:background-color .2s var(--ease),color .2s var(--ease)}
 .sheet-close{right:12px}
@@ -477,7 +497,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .sheet-body .desc{color:var(--on-surface-variant);font-size:.94rem;line-height:1.55;margin:12px 0 0}
 .sheet-body .desc.clamped{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .desc-more{background:none;border:0;padding:6px 0 0;color:var(--primary);font:inherit;
-  font-size:.88rem;font-weight:500;cursor:pointer;min-height:36px}
+  font-size:.88rem;font-weight:500;cursor:pointer;min-height:44px}
 .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
 .tag{border:1px solid var(--outline-variant);color:var(--on-surface-variant);
   font-weight:500;font-size:.8rem;padding:5px 12px;border-radius:999px}
@@ -491,6 +511,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .similar-card .sc-cover{position:relative;aspect-ratio:16/10;display:block;background:var(--surface-high)}
 .similar-card .sc-cover img{position:absolute;inset:0;width:100%;height:100%;
   object-fit:cover;object-position:50% 38%}
+.similar-card small .star{color:var(--star);font-size:14px;vertical-align:-2px}
 .similar-card b{display:block;padding:9px 11px 2px;font-size:.86rem;line-height:1.3;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .similar-card small{display:block;padding:0 11px 10px;color:var(--on-surface-variant);
@@ -693,6 +714,27 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   .hero-cta .btn{font-size:.88rem;gap:6px}
   .hero-stats>span{font-size:.78rem;padding:6px 10px}
   .bottom-nav a,.bottom-nav button{font-size:.68rem}
+}
+@media (min-width:1024px){
+  .bottom-nav{display:none}
+  footer{padding-bottom:40px}
+  .fab-top{bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .compare-tray{bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .toast-wrap{bottom:calc(100px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+@media (max-width:480px){
+  /* app bar HP sempit: ikon 40px + install menggantikan ikon cari,
+     tidak ada ikon yang terpotong di 320px */
+  .icon-btn{width:40px;height:40px}
+  .install-btn:not([hidden])~.search-open{display:none}
+  .bar{gap:2px}
+}
+@media (max-width:360px){
+  .hero-in{padding:20px 16px}
+  .hero-cta .btn{font-size:.85rem;padding:10px 8px;gap:6px}
+  .hero-cta .btn .ms{font-size:18px}
+  .empty-badge.b1{left:-8px}
+  .empty-badge.b2{right:-8px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;
