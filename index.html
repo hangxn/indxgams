@@ -23,13 +23,14 @@
 <meta name="description" content="indxgams: katalog download game Android populer. Semua tombol download menuju halaman resmi game-nya." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..700,0..1,-50..200&display=swap" rel="stylesheet" />
+<link rel="preload" as="image" href="assets/hero.webp" imagesrcset="assets/hero-768.webp 768w, assets/hero-1200.webp 1200w, assets/hero.webp 1600w" imagesizes="100vw" fetchpriority="high" />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,0..1,0&icon_names=add,android,apps,arrow_back,arrow_forward,auto_awesome,bolt,castle,check,check_circle,close,compare_arrows,content_copy,data_object,delete,delete_sweep,download,edit,emoji_events,error,expand_more,favorite,grid_view,groups,help,history,home,info,install_mobile,key,leaderboard,link,local_fire_department,lock,lock_open,menu,more_vert,open_in_new,paragliding,payments,person,phone_android,play_arrow,rate_review,refresh,restart_alt,rocket_launch,search,search_off,sell,settings,share,shield,sports_esports,sports_soccer,star,storage,swords,target,thumb_up,today,touch_app,trending_up,verified,view_in_ar,visibility,visibility_off,warning,waves,whatshot,wifi,wifi_off&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="assets/styles.css" />
 </head>
 <body>
 <a class="skip-link" href="#katalog">Langsung ke katalog</a>
 <div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="false"></div>
-<div class="offline-pill" id="offlinePill" hidden><span class="ms fill">wifi_off</span>Kamu sedang offline — katalog tetap bisa dibuka.</div>
+<div class="offline-pill" id="offlinePill" hidden><span class="ms fill" aria-hidden="true">wifi_off</span>Kamu sedang offline — katalog tetap bisa dibuka.</div>
 <div class="aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
 <div class="vignette" aria-hidden="true"></div>
 <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
@@ -39,20 +40,20 @@
 <header id="appHeader">
   <div class="wrap bar">
     <a class="brand" href="#beranda" aria-label="indxgams — beranda">
-      <span class="logo"><span class="ms fill">sports_esports</span></span>
+      <span class="logo"><span class="ms fill" aria-hidden="true">sports_esports</span></span>
       <span>indx<em>gams</em></span>
     </a>
     <nav class="main" aria-label="Navigasi utama">
-      <a href="#beranda"><span class="ms">home</span>Beranda</a>
-      <a href="#katalog"><span class="ms">grid_view</span>Katalog</a>
-      <a href="#topchart"><span class="ms">leaderboard</span>Top Chart</a>
+      <a href="#beranda"><span class="ms" aria-hidden="true">home</span>Beranda</a>
+      <a href="#katalog"><span class="ms" aria-hidden="true">grid_view</span>Katalog</a>
+      <a href="#topchart"><span class="ms" aria-hidden="true">leaderboard</span>Top Chart</a>
     </nav>
-    <button class="install-btn" id="installBtn" type="button" hidden><span class="ms">install_mobile</span>Pasang aplikasi</button>
+    <button class="install-btn" id="installBtn" type="button" hidden><span class="ms" aria-hidden="true">install_mobile</span>Pasang aplikasi</button>
     <button class="icon-btn" id="favToggle" aria-label="Tampilkan game favorit" aria-pressed="false">
-      <span class="ms">favorite</span><span class="badge" id="favBadge">0</span>
+      <span class="ms" aria-hidden="true">favorite</span><span class="badge" id="favBadge">0</span>
     </button>
     <button class="icon-btn" id="adminOpen" aria-label="Panel admin" title="Admin">
-      <span class="ms">lock</span>
+      <span class="ms" aria-hidden="true">lock</span>
     </button>
   </div>
 </header>
@@ -62,32 +63,32 @@
   <!-- HERO -->
   <div class="hero" id="hero">
     <div class="hero-media" id="heroMedia">
-      <img class="bg" src="assets/hero.webp" fetchpriority="high" decoding="async" alt="Ilustrasi para karakter game — mage, prajurit battle royale, pendekar anime, pemain bola, petualang blok, dan ksatria — memandang dunia game fantasi" />
+      <img class="bg" src="assets/hero.webp" srcset="assets/hero-768.webp 768w, assets/hero-1200.webp 1200w, assets/hero.webp 1600w" sizes="100vw" width="1600" height="900" fetchpriority="high" decoding="async" alt="Ilustrasi para karakter game — mage, prajurit battle royale, pendekar anime, pemain bola, petualang blok, dan ksatria — memandang dunia game fantasi" />
     </div>
     <span class="hero-orb o1" aria-hidden="true"></span>
     <span class="hero-orb o2" aria-hidden="true"></span>
     <span class="hero-orb o3" aria-hidden="true"></span>
     <div class="hero-in">
-      <span class="hero-chip"><span class="ms fill">phone_android</span>Khusus Android</span>
+      <span class="hero-chip"><span class="ms fill" aria-hidden="true">phone_android</span>Khusus Android</span>
       <h1><span class="word" style="--i:0">Main</span> <span class="word" style="--i:1">lebih</span> <span class="word" style="--i:2">seru,</span><br /><span class="word" style="--i:3">download</span> <span class="word grad" style="--i:4">lebih</span> <span class="word grad" style="--i:5">aman.</span></h1>
       <p>indxgams mengumpulkan game Android paling populer di Indonesia — dari MOBA sampai open-world anime — dan setiap tombol download-nya langsung menuju Google Play resmi.</p>
       <div class="hero-cta">
-        <a class="btn btn-filled ripple-host" href="#katalog"><span class="ms">download</span>Jelajahi game</a>
-        <a class="btn btn-glass ripple-host" href="#topchart"><span class="ms">trending_up</span>Lihat Top Chart</a>
+        <a class="btn btn-filled ripple-host" href="#katalog"><span class="ms" aria-hidden="true">download</span>Jelajahi game</a>
+        <a class="btn btn-glass ripple-host" href="#topchart"><span class="ms" aria-hidden="true">trending_up</span>Lihat Top Chart</a>
       </div>
       <div class="hero-stats">
-        <span><span class="ms fill">sports_esports</span><span id="heroCount">10 game pilihan</span></span>
-        <span><span class="ms fill">verified</span>100% link resmi</span>
-        <span><span class="ms fill">payments</span>Gratis dimainkan</span>
+        <span><span class="ms fill" aria-hidden="true">sports_esports</span><span id="heroCount">10 game pilihan</span></span>
+        <span><span class="ms fill" aria-hidden="true">verified</span>100% link resmi</span>
+        <span><span class="ms fill" aria-hidden="true">payments</span>Gratis dimainkan</span>
       </div>
     </div>
   </div>
 
   <!-- SEARCH -->
   <div class="searchbar" id="searchbar">
-    <span class="ms">search</span>
+    <span class="ms" aria-hidden="true">search</span>
     <input id="search" type="search" placeholder="Cari game, genre, atau developer…" aria-label="Cari game" autocomplete="off" />
-    <button class="icon-btn clear" id="clearSearch" aria-label="Hapus pencarian"><span class="ms">close</span></button>
+    <button class="icon-btn clear" id="clearSearch" aria-label="Hapus pencarian"><span class="ms" aria-hidden="true">close</span></button>
   </div>
 
   <div class="recent-search" id="recentSearch" hidden></div>
@@ -98,7 +99,7 @@
   <!-- PILIHAN HARI INI + TREN -->
   <section id="spotlightSec" aria-label="Pilihan hari ini">
     <div class="sec-head reveal">
-      <h2><span class="bubble"><span class="ms fill">today</span></span>Pilihan Hari Ini</h2>
+      <h2><span class="bubble"><span class="ms fill" aria-hidden="true">today</span></span>Pilihan Hari Ini</h2>
       <p>Satu game pilihan yang berganti tiap hari. Besok giliran game lain.</p>
     </div>
     <div id="spotlight"></div>
@@ -106,26 +107,26 @@
 
   <section id="trendingSec" aria-label="Sedang tren">
     <div class="sec-head reveal">
-      <h2><span class="bubble"><span class="ms fill">local_fire_department</span></span>Sedang Tren</h2>
+      <h2><span class="bubble"><span class="ms fill" aria-hidden="true">local_fire_department</span></span>Sedang Tren</h2>
       <p>Geser atau seret untuk melihat game yang lagi ramai dimainkan.</p>
     </div>
-    <div class="trend-rail" id="trendRail" tabindex="0" aria-label="Daftar game sedang tren, bisa digeser"></div>
+    <div class="trend-rail" id="trendRail" aria-label="Daftar game sedang tren, bisa digeser"></div>
   </section>
 
   <section id="recentSec" hidden aria-label="Terakhir dilihat">
     <div class="sec-head">
-      <h2><span class="bubble"><span class="ms fill">history</span></span>Terakhir Dilihat</h2>
+      <h2><span class="bubble"><span class="ms fill" aria-hidden="true">history</span></span>Terakhir Dilihat</h2>
       <div class="spacer"></div>
-      <button class="btn btn-tonal btn-small" id="clearRecent" type="button"><span class="ms">delete_sweep</span>Bersihkan</button>
+      <button class="btn btn-tonal btn-small" id="clearRecent" type="button"><span class="ms" aria-hidden="true">delete_sweep</span>Bersihkan</button>
       <p>Game yang baru kamu buka detailnya.</p>
     </div>
-    <div class="trend-rail" id="recentRail" tabindex="0" aria-label="Game terakhir dilihat"></div>
+    <div class="trend-rail" id="recentRail" aria-label="Game terakhir dilihat"></div>
   </section>
 
   <!-- KATALOG -->
   <section id="katalog">
     <div class="sec-head">
-      <h2><span class="bubble"><span class="ms fill">grid_view</span></span>Katalog Game</h2>
+      <h2><span class="bubble"><span class="ms fill" aria-hidden="true">grid_view</span></span>Katalog Game</h2>
       <div class="spacer"></div>
       <label class="sort">Urutkan
         <select id="sort" aria-label="Urutkan katalog">
@@ -145,7 +146,7 @@
   <!-- TOP CHART -->
   <section id="topchart">
     <div class="sec-head reveal">
-      <h2><span class="bubble"><span class="ms fill">leaderboard</span></span>Top Chart</h2>
+      <h2><span class="bubble"><span class="ms fill" aria-hidden="true">leaderboard</span></span>Top Chart</h2>
       <p>Lima game dengan unduhan terbanyak di katalog indxgams. Ketuk untuk lihat detailnya.</p>
     </div>
     <div class="chart reveal" id="chart"></div>
@@ -154,28 +155,28 @@
   <!-- CARA DOWNLOAD -->
   <section id="cara">
     <div class="sec-head reveal">
-      <h2><span class="bubble"><span class="ms fill">download</span></span>Cara Download</h2>
+      <h2><span class="bubble"><span class="ms fill" aria-hidden="true">download</span></span>Cara Download</h2>
       <p>Tiga langkah, langsung dari sumber resmi — tanpa APK mod, tanpa link mencurigakan.</p>
     </div>
     <div class="steps">
       <article class="step reveal">
-        <div class="num"><span class="ms fill">search</span></div>
+        <div class="num"><span class="ms fill" aria-hidden="true">search</span></div>
         <h3>1. Pilih game favoritmu</h3>
         <p>Gunakan pencarian dan filter kategori untuk menemukan game yang cocok — MOBA, battle royale, RPG, sampai sepak bola.</p>
       </article>
       <article class="step reveal">
-        <div class="num"><span class="ms fill">touch_app</span></div>
+        <div class="num"><span class="ms fill" aria-hidden="true">touch_app</span></div>
         <h3>2. Ketuk tombol Download</h3>
         <p>Kamu akan diarahkan ke halaman resmi game tersebut di Google Play. Periksa nama developer-nya, lalu ketuk <b>Instal</b>.</p>
       </article>
       <article class="step reveal">
-        <div class="num"><span class="ms fill">sports_esports</span></div>
+        <div class="num"><span class="ms fill" aria-hidden="true">sports_esports</span></div>
         <h3>3. Mainkan!</h3>
         <p>Beberapa game mengunduh data tambahan saat pertama dibuka. Pakai Wi-Fi dan siapkan ruang kosong yang cukup, lalu gas mabar.</p>
       </article>
     </div>
     <div class="safety reveal">
-      <span class="ms fill">shield</span>
+      <span class="ms fill" aria-hidden="true">shield</span>
       <div>
         <h3>Kenapa harus dari Google Play?</h3>
         <p>File APK dari situs tidak resmi bisa sudah dimodifikasi — risikonya akun kena ban, data dicuri, atau HP terinfeksi malware. Semua link di indxgams menuju Google Play resmi, jadi game-mu selalu versi terbaru dan terverifikasi Play Protect.</p>
@@ -186,23 +187,23 @@
   <!-- FAQ -->
   <section id="faq">
     <div class="sec-head reveal">
-      <h2><span class="bubble"><span class="ms fill">help</span></span>Tanya Jawab</h2>
+      <h2><span class="bubble"><span class="ms fill" aria-hidden="true">help</span></span>Tanya Jawab</h2>
     </div>
     <div class="faq reveal">
       <details>
-        <summary>Apakah game di indxgams gratis?<span class="ms">expand_more</span></summary>
+        <summary>Apakah game di indxgams gratis?<span class="ms" aria-hidden="true">expand_more</span></summary>
         <p>Ya, semua game di katalog ini gratis di-download dan dimainkan. Sebagian menawarkan pembelian dalam aplikasi (skin, battle pass, dan sejenisnya) yang sifatnya opsional.</p>
       </details>
       <details>
-        <summary>Kenapa tombol download membuka Google Play?<span class="ms">expand_more</span></summary>
+        <summary>Kenapa tombol download membuka Google Play?<span class="ms" aria-hidden="true">expand_more</span></summary>
         <p>Supaya kamu selalu mendapat versi resmi dan terbaru langsung dari developer-nya, terverifikasi Play Protect, dan update otomatis. indxgams tidak menyimpan atau membagikan file APK sendiri.</p>
       </details>
       <details>
-        <summary>HP saya kentang, game mana yang ringan?<span class="ms">expand_more</span></summary>
+        <summary>HP saya kentang, game mana yang ringan?<span class="ms" aria-hidden="true">expand_more</span></summary>
         <p>Free Fire MAX dan Mobile Legends dikenal ramah untuk HP kelas menengah ke bawah. Sebaliknya, Genshin Impact, Wuthering Waves, dan eFootball butuh ruang penyimpanan dan performa yang lebih besar — cek detail tiap game sebelum download.</p>
       </details>
       <details>
-        <summary>Rating dan jumlah unduhan dari mana?<span class="ms">expand_more</span></summary>
+        <summary>Rating dan jumlah unduhan dari mana?<span class="ms" aria-hidden="true">expand_more</span></summary>
         <p>Dari halaman Google Play masing-masing game, dicek pada 23 Desember 2026. Angka bisa berubah seiring waktu dan sedikit berbeda antarwilayah mengikuti data terbaru di Play Store.</p>
       </details>
     </div>
@@ -213,7 +214,7 @@
 <footer>
   <div class="wrap foot">
     <div>
-      <a class="brand" href="#beranda"><span class="logo"><span class="ms fill">sports_esports</span></span><span>indx<em>gams</em></span></a>
+      <a class="brand" href="#beranda"><span class="logo"><span class="ms fill" aria-hidden="true">sports_esports</span></span><span>indx<em>gams</em></span></a>
       <p>Katalog download game Android. Semua nama game dan merek adalah milik developer masing-masing; indxgams hanya mengarahkan ke halaman resmi mereka di Google Play.</p>
     </div>
     <nav aria-label="Navigasi footer">
@@ -229,18 +230,18 @@
 
 <nav class="bottom-nav" id="bottomNav" aria-label="Navigasi bawah">
   <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
-  <a href="#beranda" class="active" data-nav="beranda"><span class="ms fill">home</span>Beranda</a>
-  <a href="#katalog" data-nav="katalog"><span class="ms">grid_view</span>Katalog</a>
-  <a href="#topchart" data-nav="topchart"><span class="ms">leaderboard</span>Top Chart</a>
-  <button id="favNav" type="button"><span class="ms">favorite</span>Favorit</button>
+  <a href="#beranda" class="active" data-nav="beranda"><span class="ms fill" aria-hidden="true">home</span>Beranda</a>
+  <a href="#katalog" data-nav="katalog"><span class="ms" aria-hidden="true">grid_view</span>Katalog</a>
+  <a href="#topchart" data-nav="topchart"><span class="ms" aria-hidden="true">leaderboard</span>Top Chart</a>
+  <button id="favNav" type="button"><span class="ms" aria-hidden="true">favorite</span>Favorit</button>
 </nav>
 
 
 <div class="compare-tray" id="compareTray" hidden role="region" aria-label="Bandingkan game">
-  <span class="compare-label"><span class="ms fill">compare_arrows</span><span id="compareLabel">Pilih 1 game lagi</span></span>
+  <span class="compare-label"><span class="ms fill" aria-hidden="true">compare_arrows</span><span id="compareLabel">Pilih 1 game lagi</span></span>
   <span class="compare-names" id="compareNames"></span>
   <button class="btn btn-filled btn-small" id="compareGo" type="button" disabled>Bandingkan</button>
-  <button class="icon-btn" id="compareClear" type="button" aria-label="Bersihkan pilihan banding"><span class="ms">close</span></button>
+  <button class="icon-btn" id="compareClear" type="button" aria-label="Bersihkan pilihan banding"><span class="ms" aria-hidden="true">close</span></button>
 </div>
 
 <dialog id="compareDialog" aria-labelledby="compareTitle">
@@ -254,24 +255,24 @@
 <dialog id="adminDialog" aria-label="Panel privasi">
   <div class="sheet" id="adminSheet">
     <div class="lock-view" id="lockView">
-      <div class="lock-orb" aria-hidden="true"><span class="ms fill">lock</span></div>
+      <div class="lock-orb" aria-hidden="true"><span class="ms fill" aria-hidden="true">lock</span></div>
       <h3 id="lockTitle">Panel Privasi</h3>
       <p>Area khusus pemilik indxgams. Masukkan sandi untuk membuka panel admin.</p>
       <form class="lock-form" id="lockForm" novalidate>
         <div class="pass-wrap">
-          <span class="ms lead">key</span>
-          <input id="lockPass" type="password" placeholder="Sandi pemilik" aria-label="Sandi pemilik" autocomplete="current-password" />
-          <button class="pass-toggle" id="passToggle" type="button" aria-label="Tampilkan sandi" aria-pressed="false"><span class="ms">visibility</span></button>
+          <span class="ms lead" aria-hidden="true">key</span>
+          <input id="lockPass" type="password" required aria-required="true" aria-describedby="lockErr" placeholder="Sandi pemilik" aria-label="Sandi pemilik" autocomplete="current-password" />
+          <button class="pass-toggle" id="passToggle" type="button" aria-label="Tampilkan sandi" aria-pressed="false"><span class="ms" aria-hidden="true">visibility</span></button>
         </div>
-        <p class="lock-err" id="lockErr" role="alert"><span class="ms fill">error</span><span id="lockErrText">Sandi salah. Coba lagi.</span></p>
-        <button class="btn btn-filled" type="submit" id="lockSubmit"><span class="ms fill">lock_open</span>Buka panel</button>
+        <p class="lock-err" id="lockErr" role="alert"><span class="ms fill" aria-hidden="true">error</span><span id="lockErrText">Sandi salah. Coba lagi.</span></p>
+        <button class="btn btn-filled" type="submit" id="lockSubmit"><span class="ms fill" aria-hidden="true">lock_open</span>Buka panel</button>
         <button class="lock-cancel" type="button" id="lockCancel">Batal</button>
       </form>
     </div>
     <div class="admin-body" id="adminContent" hidden>
       <div class="admin-top">
-        <h3 id="adminTitle"><span class="bubble"><span class="ms fill">lock_open</span></span>Panel Admin</h3>
-        <button class="lock-again" type="button" id="adminLockAgain"><span class="ms fill">lock</span>Kunci panel</button>
+        <h3 id="adminTitle"><span class="bubble"><span class="ms fill" aria-hidden="true">lock_open</span></span>Panel Admin</h3>
+        <button class="lock-again" type="button" id="adminLockAgain"><span class="ms fill" aria-hidden="true">lock</span>Kunci panel</button>
       </div>
       <p>Upload link game di indxgams <b>hanya bisa dilakukan pemilik situs</b> (akun GitHub <b>hangxn</b>). Game tambahan dibaca dari file <b>games.json</b> di repo — dan hanya pemilik repo yang bisa mengubah file itu. Pengunjung tidak bisa menambah game dari halaman ini. Game dari <b>games.json</b> tampil <b>berdampingan dengan katalog bawaan</b> yang sudah ada, bukan menggantikannya — jadi cukup tambahkan game barunya saja.</p>
       <ol class="admin-steps">
@@ -283,7 +284,7 @@
         <h4>Buat snippet game baru</h4>
         <div class="field">
           <label for="admName">Nama game *</label>
-          <input id="admName" type="text" placeholder="Contoh: Arena Breakout" autocomplete="off" />
+          <input id="admName" type="text" required aria-required="true" aria-describedby="admMsg" placeholder="Contoh: Arena Breakout" autocomplete="off" />
         </div>
         <div class="field-row">
           <div class="field">
@@ -301,7 +302,7 @@
         </div>
         <div class="field">
           <label for="admUrl">Link download *</label>
-          <input id="admUrl" type="url" placeholder="https://play.google.com/store/apps/details?id=…" autocomplete="off" />
+          <input id="admUrl" type="url" required aria-required="true" aria-describedby="admMsg" placeholder="https://play.google.com/store/apps/details?id=…" autocomplete="off" />
         </div>
         <div class="field">
           <label for="admDesc">Deskripsi</label>
@@ -321,11 +322,11 @@
           <label for="admOut">Snippet JSON — tempel ke games.json</label>
           <textarea class="admin-out" id="admOut" readonly placeholder="Snippet akan muncul di sini…"></textarea>
         </div>
-        <p class="admin-msg" id="admMsg" role="status" aria-live="polite"><span class="ms fill">check_circle</span><span id="admMsgText"></span></p>
+        <p class="admin-msg" id="admMsg" role="status" aria-live="polite"><span class="ms fill" aria-hidden="true">check_circle</span><span id="admMsgText"></span></p>
         <div class="admin-actions">
-          <button class="btn btn-filled" type="submit"><span class="ms">data_object</span>Buat snippet JSON</button>
-          <button class="btn btn-tonal" type="button" id="admCopy"><span class="ms">content_copy</span>Salin</button>
-          <a class="btn btn-outline" href="https://github.com/hangxn/indxgams/edit/main/games.json" target="_blank" rel="noopener noreferrer"><span class="ms">open_in_new</span>Edit games.json di GitHub</a>
+          <button class="btn btn-filled" type="submit"><span class="ms" aria-hidden="true">data_object</span>Buat snippet JSON</button>
+          <button class="btn btn-tonal" type="button" id="admCopy"><span class="ms" aria-hidden="true">content_copy</span>Salin</button>
+          <a class="btn btn-outline" href="https://github.com/hangxn/indxgams/edit/main/games.json" target="_blank" rel="noopener noreferrer"><span class="ms" aria-hidden="true">open_in_new</span>Edit games.json di GitHub</a>
           <button class="btn btn-tonal" type="button" id="adminClose">Tutup</button>
         </div>
       </form>

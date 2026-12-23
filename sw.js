@@ -1,11 +1,14 @@
-/* indxgams service worker — cache-first for same-origin static assets,
-   network-first for pages and games.json so catalog updates stay fresh. */
-const CACHE = 'indxgams-v1';
+/* indxgams service worker.
+   Bump CACHE on every deploy that changes app.js/styles.css/index.html,
+   otherwise cache-first assets can go stale against fresh HTML. */
+const CACHE = 'indxgams-v2';
 const CORE = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './assets/hero.webp',
+  './assets/app.js',
+  './assets/styles.css',
+  './assets/hero-768.webp',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png'
 ];
@@ -30,6 +33,7 @@ self.addEventListener('fetch', (event) => {
 
   const isPage = event.request.mode === 'navigate';
   const isData = url.pathname.endsWith('/games.json');
+  const isCode = /\.(?:js|css)$/.test(url.pathname);
 
   if (isPage || isData) {
     // Network first, fall back to cache when offline.
@@ -45,7 +49,25 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static assets: cache first, then network (and store).
+  if (isCode) {
+    // Stale-while-revalidate: instant from cache, refreshed in background,
+    // so a new deploy never pairs fresh HTML with stale JS/CSS for long.
+    event.respondWith(
+      caches.match(event.request).then((hit) => {
+        const network = fetch(event.request).then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+          }
+          return res;
+        }).catch(() => hit);
+        return hit || network;
+      })
+    );
+    return;
+  }
+
+  // Images and other static assets: cache first, then network (and store).
   event.respondWith(
     caches.match(event.request).then((hit) => {
       if (hit) return hit;
