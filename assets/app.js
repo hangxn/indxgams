@@ -88,6 +88,7 @@
   var finePointer = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   function $(s, el){ return (el||document).querySelector(s); }
+  function icon(name, cls){ return '<span class="ms' + (cls ? " " + cls : "") + '" aria-hidden="true">' + esc(name) + "</span>"; }
   /* Artwork tiap game file persegi terpisah; ditampilkan via <img object-fit:cover>
      di wadah 16/10 (kartu), 16/9 (banner detail), 16/10 (thumb) — di-crop
      proporsional, tidak pernah ditarik/gepeng. tile lama [kolom,baris] dari
@@ -104,7 +105,7 @@
   function hasArt(g){ return !!coverSrc(g); }
   function coverImg(g, cls){
     var src = coverSrc(g);
-    return src ? '<img class="' + cls + '" src="' + esc(src) + '" alt="Artwork ' + esc(g.name) + '" data-icon="' + esc(g.icon) + '" loading="lazy" decoding="async" />' : "";
+    return src ? '<img class="' + cls + '" src="' + esc(src) + '" alt="" data-icon="' + esc(g.icon) + '" loading="lazy" decoding="async" />' : "";
   }
   function parseDownloads(v){
     if(!v) return 0;
@@ -186,7 +187,7 @@
       var big = document.createElement("span");
       big.className = "big-icon"; big.setAttribute("aria-hidden", "true");
       var ms = document.createElement("span");
-      ms.className = "ms fill"; ms.textContent = icon;
+      ms.className = "ms fill"; ms.setAttribute("aria-hidden","true"); ms.textContent = icon;
       big.appendChild(ms);
       host.insertBefore(big, host.firstChild);
     }
@@ -227,14 +228,14 @@
       b.className = "chip";
       b.type = "button";
       b.setAttribute("aria-pressed", cat.name === state.category ? "true" : "false");
-      b.innerHTML = '<span class="ms">' + esc(cat.icon) + '</span>' + esc(cat.name);
+      b.innerHTML = '<span class="ms" aria-hidden="true">' + esc(cat.icon) + '</span>' + esc(cat.name);
       b.addEventListener("click", function(){
         state.category = cat.name;
         state.favOnly = false;
         syncFavUI();
         chipsEl.querySelectorAll(".chip").forEach(function(c){ c.setAttribute("aria-pressed","false"); });
         b.setAttribute("aria-pressed","true");
-        render();
+        render(true);
       });
       chipsEl.appendChild(b);
     });
@@ -243,7 +244,7 @@
   /* ---------- ticker ---------- */
   function buildTicker(){
     var tickHTML = GAMES.map(function(g){
-      return "<span>" + esc(g.name) + '<span class="ms fill">star</span></span>';
+      return "<span>" + esc(g.name) + '<span class="ms fill" aria-hidden="true">star</span></span>';
     }).join("");
     $("#ticker").innerHTML = tickHTML + tickHTML;
   }
@@ -278,7 +279,10 @@
     return list;
   }
 
-  function render(){
+  var firstRender = true;
+  function render(animate){
+    grid.classList.toggle("animate-in", !!animate || firstRender);
+    firstRender = false;
     var list = filtered();
     var label = state.favOnly ? "game favorit" : (state.category === "Semua" ? "game" : "game " + state.category);
     $("#resultCount").textContent = list.length
@@ -288,57 +292,57 @@
     if(!list.length){
       grid.innerHTML =
         '<div class="empty">' +
-          '<span class="ms">search_off</span>' +
+          '<span class="ms" aria-hidden="true">search_off</span>' +
           "<h3>" + (state.favOnly ? "Belum ada favorit" : "Game tidak ditemukan") + "</h3>" +
           "<p>" + (state.favOnly
             ? "Ketuk ikon hati di kartu game untuk menyimpannya di sini."
             : "Coba kata kunci lain atau reset filter kategorinya.") + "</p>" +
-          '<button class="btn btn-tonal" id="resetFilter" type="button"><span class="ms">restart_alt</span>Reset filter</button>' +
+          '<button class="btn btn-tonal" id="resetFilter" type="button"><span class="ms" aria-hidden="true">restart_alt</span>Reset filter</button>' +
         "</div>";
-      $("#resetFilter").addEventListener("click", resetFilters);
       return;
     }
 
     grid.innerHTML = list.map(function(g, i){
       var fav = state.favorites.has(g.id);
       return '' +
-      '<article class="card" tabindex="0" data-card="' + esc(g.id) + '" aria-label="' + esc(g.name) + '" style="animation-delay:' + (Math.min(i,12)*55) + 'ms">' +
+      '<article class="card" data-card="' + esc(g.id) + '" style="animation-delay:' + (Math.min(i,12)*55) + 'ms">' +
         '<div class="cover' + (hasArt(g) ? "" : " plain") + '">' +
           coverImg(g, "cover-img") +
-          (hasArt(g) ? "" : '<span class="big-icon" aria-hidden="true"><span class="ms fill">' + esc(g.icon) + "</span></span>") +
-          '<span class="genre"><span class="ms">' + esc(g.icon) + '</span>' + esc(g.genre) + "</span>" +
+          (hasArt(g) ? "" : '<span class="big-icon" aria-hidden="true"><span class="ms fill" aria-hidden="true">' + esc(g.icon) + "</span></span>") +
+          '<span class="genre"><span class="ms" aria-hidden="true">' + esc(g.icon) + '</span>' + esc(g.genre) + "</span>" +
           '<button class="fav-btn' + (fav ? " on" : "") + '" data-fav="' + esc(g.id) + '" type="button" aria-pressed="' + fav + '" aria-label="' + (fav ? "Hapus " : "Simpan ") + esc(g.name) + (fav ? " dari" : " ke") + ' favorit">' +
-            '<span class="ms' + (fav ? " fill" : "") + '">favorite</span></button>' +
+            '<span class="ms' + (fav ? " fill" : "") + '" aria-hidden="true">favorite</span></button>' +
         "</div>" +
         '<div class="card-body">' +
-          "<h3>" + highlight(g.name, state.query) + "</h3>" +
-          '<div class="dev"><span class="ms fill">verified</span>' + esc(g.dev) + "</div>" +
+          '<h3><button class="card-title-btn" type="button" data-detail="' + esc(g.id) + '">' + highlight(g.name, state.query) + "</button></h3>" +
+          '<div class="dev"><span class="ms fill" aria-hidden="true">verified</span>' + esc(g.dev) + "</div>" +
           '<div class="meta">' +
-            '<span><span class="ms fill star">star</span>' + esc(g.rating) + "</span>" +
-            '<span><span class="ms">download</span>' + esc(g.downloads) + "</span>" +
-            '<span><span class="ms">groups</span>' + esc(g.mode) + "</span>" +
-            (g.size ? '<span><span class="ms">storage</span>' + esc(g.size) + "</span>" : "") +
+            '<span><span class="ms fill star" aria-hidden="true">star</span>' + esc(g.rating) + "</span>" +
+            '<span><span class="ms" aria-hidden="true">download</span>' + esc(g.downloads) + "</span>" +
+            '<span><span class="ms" aria-hidden="true">groups</span>' + esc(g.mode) + "</span>" +
+            (g.size ? '<span><span class="ms" aria-hidden="true">storage</span>' + esc(g.size) + "</span>" : "") +
           "</div>" +
           '<p class="desc">' + esc(g.desc) + "</p>" +
           '<div class="card-foot">' +
-            '<a class="dl-btn" href="' + esc(g.url) + '" target="_blank" rel="noopener noreferrer"><span class="ms">download</span>Download</a>' +
-            '<button class="compare-btn' + (state.compare.has(g.id) ? " on" : "") + '" data-compare="' + esc(g.id) + '" type="button" aria-pressed="' + state.compare.has(g.id) + '" aria-label="Bandingkan ' + esc(g.name) + '"><span class="ms">compare_arrows</span></button>' +
-            '<button class="detail-btn" data-detail="' + esc(g.id) + '" type="button" aria-label="Lihat detail ' + esc(g.name) + '"><span class="ms">info</span></button>' +
+            '<a class="dl-btn" href="' + esc(g.url) + '" target="_blank" rel="noopener noreferrer"><span class="ms" aria-hidden="true">download</span>Download</a>' +
+            '<button class="compare-btn' + (state.compare.has(g.id) ? " on" : "") + '" data-compare="' + esc(g.id) + '" type="button" aria-pressed="' + state.compare.has(g.id) + '" aria-label="Bandingkan ' + esc(g.name) + '"><span class="ms" aria-hidden="true">compare_arrows</span></button>' +
+            '<button class="detail-btn" data-detail="' + esc(g.id) + '" type="button" aria-label="Lihat detail ' + esc(g.name) + '"><span class="ms" aria-hidden="true">info</span></button>' +
           "</div>" +
         "</div>" +
       "</article>";
     }).join("");
 
-    grid.querySelectorAll("[data-fav]").forEach(function(btn){
-      btn.addEventListener("click", function(){ toggleFav(btn.getAttribute("data-fav")); });
-    });
-    grid.querySelectorAll("[data-detail]").forEach(function(btn){
-      btn.addEventListener("click", function(){ openDetail(btn.getAttribute("data-detail")); });
-    });
-    grid.querySelectorAll("[data-compare]").forEach(function(btn){
-      btn.addEventListener("click", function(){ toggleCompare(btn.getAttribute("data-compare")); });
-    });
   }
+  /* delegasi sekali: render ulang tidak memasang listener baru, fokus aman */
+  grid.addEventListener("click", function(e){
+    var fav = e.target.closest("[data-fav]");
+    if(fav){ toggleFav(fav.getAttribute("data-fav")); return; }
+    var cmp = e.target.closest("[data-compare]");
+    if(cmp){ toggleCompare(cmp.getAttribute("data-compare")); return; }
+    var det = e.target.closest("[data-detail]");
+    if(det){ openDetail(det.getAttribute("data-detail")); return; }
+    if(e.target.closest("#resetFilter")) resetFilters();
+  });
 
   function resetFilters(){
     state.category = "Semua"; state.query = ""; state.favOnly = false;
@@ -348,22 +352,39 @@
       c.setAttribute("aria-pressed", i === 0 ? "true" : "false");
     });
     syncFavUI();
-    render();
+    render(true);
   }
 
   /* ---------- favorites ---------- */
+  function syncFavButtons(id){
+    var g = GAMES.filter(function(x){ return x.id === id; })[0];
+    var fav = state.favorites.has(id);
+    document.querySelectorAll('[data-fav="' + id + '"]').forEach(function(btn){
+      btn.classList.toggle("on", fav);
+      btn.setAttribute("aria-pressed", fav ? "true" : "false");
+      btn.setAttribute("aria-label", (fav ? "Hapus " : "Simpan ") + (g ? g.name : "") + (fav ? " dari" : " ke") + " favorit");
+      var ms = btn.querySelector(".ms"); if(ms) ms.classList.toggle("fill", fav);
+    });
+    var big = $("#sheetFav");
+    if(big && dialog.open){
+      big.classList.toggle("on", fav);
+      big.setAttribute("aria-pressed", fav ? "true" : "false");
+      big.setAttribute("aria-label", (fav ? "Hapus dari" : "Simpan ke") + " favorit");
+      var bms = big.querySelector(".ms"); if(bms) bms.classList.toggle("fill", fav);
+    }
+  }
   function toggleFav(id){
     var g = GAMES.filter(function(x){ return x.id === id; })[0];
-    if(state.favorites.has(id)){
-      state.favorites.delete(id);
-    } else {
-      state.favorites.add(id);
-    }
+    if(state.favorites.has(id)) state.favorites.delete(id); else state.favorites.add(id);
     saveFavorites();
     syncFavUI();
-    render();
+    /* update di tempat: fokus keyboard tidak hancur, animasi tidak replay */
+    syncFavButtons(id);
+    if(state.favOnly && !state.favorites.has(id)){
+      render();
+      var rc = $("#resultCount"); rc.setAttribute("tabindex","-1"); rc.focus();
+    }
     if(g) toast(state.favorites.has(id) ? g.name + " disimpan ke favorit." : g.name + " dihapus dari favorit.", "favorite");
-    if(dialog.open) openDetail(id, true);
   }
   function syncFavUI(){
     var n = state.favorites.size;
@@ -388,7 +409,7 @@
   function showFavorites(){
     state.favOnly = !state.favOnly;
     syncFavUI();
-    render();
+    render(true);
     document.getElementById("katalog").scrollIntoView({ behavior:"smooth" });
   }
   $("#favToggle").addEventListener("click", showFavorites);
@@ -396,10 +417,14 @@
 
   /* ---------- search & sort ---------- */
   var searchInput = $("#search");
+  var searchTimer = null;
   searchInput.addEventListener("input", function(){
-    state.query = searchInput.value.trim().toLowerCase();
     $("#searchbar").classList.toggle("has-text", !!searchInput.value);
-    render();
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function(){
+      state.query = searchInput.value.trim().toLowerCase();
+      render();
+    }, 120);
   });
   $("#clearSearch").addEventListener("click", function(){
     searchInput.value = ""; state.query = "";
@@ -408,7 +433,7 @@
   });
   $("#sort").addEventListener("change", function(e){
     state.sort = e.target.value;
-    render();
+    render(true);
   });
 
   /* ---------- top chart ---------- */
@@ -422,13 +447,14 @@
         '<span class="rank">' + (i+1) + "</span>" +
         '<span class="thumb' + (hasArt(g) ? "" : " plain") + '">' + coverImg(g, "thumb-img") + "</span>" +
         '<span class="chart-info"><b>' + esc(g.name) + "</b><small>" + esc(g.genre) + " \u2022 " + esc(g.dev) + "</small></span>" +
-        '<span class="chart-meta"><span class="ms fill star">star</span> ' + esc(g.rating) + "<small>" + esc(g.downloads) + " unduhan</small></span>" +
+        '<span class="chart-meta"><span class="ms fill star" aria-hidden="true">star</span> ' + esc(g.rating) + "<small>" + esc(g.downloads) + " unduhan</small></span>" +
       "</button>";
     }).join("");
-    document.querySelectorAll("[data-chart]").forEach(function(btn){
-      btn.addEventListener("click", function(){ openDetail(btn.getAttribute("data-chart")); });
-    });
   }
+  $("#chart").addEventListener("click", function(e){
+    var btn = e.target.closest("[data-chart]");
+    if(btn) openDetail(btn.getAttribute("data-chart"));
+  });
 
   /* ---------- detail dialog ---------- */
   var dialog = $("#dialog");
@@ -437,52 +463,54 @@
     var g = GAMES.filter(function(x){ return x.id === id; })[0];
     if(!g) return;
     var fav = state.favorites.has(g.id);
+    sheet.setAttribute("data-game", g.id);
     sheet.innerHTML =
       '<div class="sheet-cover' + (hasArt(g) ? "" : " plain") + '">' +
         coverImg(g, "sheet-cover-img") +
-        (hasArt(g) ? "" : '<span class="big-icon" aria-hidden="true"><span class="ms fill">' + esc(g.icon) + "</span></span>") +
-        '<button class="icon-btn sheet-close" id="sheetClose" type="button" aria-label="Tutup detail"><span class="ms">close</span></button>' +
+        (hasArt(g) ? "" : '<span class="big-icon" aria-hidden="true"><span class="ms fill" aria-hidden="true">' + esc(g.icon) + "</span></span>") +
+        '<button class="icon-btn sheet-close" id="sheetClose" type="button" aria-label="Tutup detail"><span class="ms" aria-hidden="true">close</span></button>' +
       "</div>" +
       '<div class="sheet-body">' +
         '<h3 id="sheetTitle">' + esc(g.name) + "</h3>" +
-        '<div class="dev" style="margin-top:6px"><span class="ms fill">verified</span>' + esc(g.dev) + " • " + esc(g.genre) + "</div>" +
+        '<div class="dev" style="margin-top:6px"><span class="ms fill" aria-hidden="true">verified</span>' + esc(g.dev) + " • " + esc(g.genre) + "</div>" +
         '<div class="sheet-stats">' +
-          '<div class="stat"><b><span class="ms fill star">star</span>' + esc(g.rating) + "</b><small>Rating Play</small></div>" +
+          '<div class="stat"><b><span class="ms fill star" aria-hidden="true">star</span>' + esc(g.rating) + "</b><small>Rating Play</small></div>" +
           (g.size
-            ? '<div class="stat"><b><span class="ms">storage</span>' + esc(g.size) + "</b><small>Ukuran</small></div>"
-            : '<div class="stat"><b><span class="ms">rate_review</span>' + esc(g.reviews || "\u2014") + "</b><small>Ulasan</small></div>") +
-          '<div class="stat"><b><span class="ms">download</span>' + esc(g.downloads) + "</b><small>Unduhan</small></div>" +
-          '<div class="stat"><b><span class="ms">groups</span>' + esc(g.mode) + "</b><small>Mode</small></div>" +
+            ? '<div class="stat"><b><span class="ms" aria-hidden="true">storage</span>' + esc(g.size) + "</b><small>Ukuran</small></div>"
+            : '<div class="stat"><b><span class="ms" aria-hidden="true">rate_review</span>' + esc(g.reviews || "\u2014") + "</b><small>Ulasan</small></div>") +
+          '<div class="stat"><b><span class="ms" aria-hidden="true">download</span>' + esc(g.downloads) + "</b><small>Unduhan</small></div>" +
+          '<div class="stat"><b><span class="ms" aria-hidden="true">groups</span>' + esc(g.mode) + "</b><small>Mode</small></div>" +
         "</div>" +
         '<p class="desc">' + esc(g.desc) + "</p>" +
         '<div class="tags">' + g.tags.map(function(t){
-          return '<span class="tag"><span class="ms">sell</span>' + esc(t) + "</span>";
+          return '<span class="tag"><span class="ms" aria-hidden="true">sell</span>' + esc(t) + "</span>";
         }).join("") + "</div>" +
         '<div class="sheet-actions">' +
-          '<a class="dl-btn" href="' + esc(g.url) + '" target="_blank" rel="noopener noreferrer"><span class="ms">download</span>Download sekarang</a>' +
-          '<button class="fav-big' + (fav ? " on" : "") + '" id="sheetFav" type="button" aria-pressed="' + fav + '" aria-label="' + (fav ? "Hapus dari" : "Simpan ke") + ' favorit"><span class="ms' + (fav ? " fill" : "") + '">favorite</span></button>' +
+          '<a class="dl-btn" href="' + esc(g.url) + '" target="_blank" rel="noopener noreferrer"><span class="ms" aria-hidden="true">download</span>Download sekarang</a>' +
+          '<button class="fav-big' + (fav ? " on" : "") + '" id="sheetFav" type="button" aria-pressed="' + fav + '" aria-label="' + (fav ? "Hapus dari" : "Simpan ke") + ' favorit"><span class="ms' + (fav ? " fill" : "") + '" aria-hidden="true">favorite</span></button>' +
         "</div>" +
         '<div class="rating-bar" role="img" aria-label="Rating ' + esc(g.rating) + ' dari 5"><i style="width:' + Math.max(0, Math.min(100, (parseFloat(String(g.rating).replace(",",".")) || 0) / 5 * 100)) + '%"></i></div>' +
         '<p class="rating-note">Rating ' + esc(g.rating) + ' dari 5 di Google Play</p>' +
         '<div class="share-row">' +
-          '<button class="btn btn-tonal" id="sheetShare" type="button"><span class="ms">share</span>Bagikan</button>' +
-          '<button class="btn btn-tonal" id="sheetCopy" type="button"><span class="ms">link</span>Salin link</button>' +
-          '<button class="btn btn-tonal" id="sheetCompare" type="button" aria-pressed="' + state.compare.has(g.id) + '"><span class="ms">compare_arrows</span>' + (state.compare.has(g.id) ? "Dipilih" : "Bandingkan") + '</button>' +
+          '<button class="btn btn-tonal" id="sheetShare" type="button"><span class="ms" aria-hidden="true">share</span>Bagikan</button>' +
+          '<button class="btn btn-tonal" id="sheetCopy" type="button"><span class="ms" aria-hidden="true">link</span>Salin link</button>' +
+          '<button class="btn btn-tonal" id="sheetCompare" type="button" aria-pressed="' + state.compare.has(g.id) + '"><span class="ms" aria-hidden="true">compare_arrows</span>' + (state.compare.has(g.id) ? "Dipilih" : "Bandingkan") + '</button>' +
         '</div>' +
         similarHTML(g) +
-        '<p class="sheet-note"><span class="ms fill">shield</span>Gratis \u2022 Link download resmi dari pemilik indxgams</p>' +
+        '<p class="sheet-note"><span class="ms fill" aria-hidden="true">shield</span>Gratis \u2022 Link download resmi dari pemilik indxgams</p>' +
       "</div>";
     $("#sheetClose").addEventListener("click", function(){ dialog.close(); });
     $("#sheetFav").addEventListener("click", function(){ toggleFav(g.id); });
     $("#sheetShare").addEventListener("click", function(){ shareGame(g); });
     $("#sheetCopy").addEventListener("click", function(){ copyText(g.url, "Link download " + g.name + " tersalin."); });
-    $("#sheetCompare").addEventListener("click", function(){ toggleCompare(g.id); openDetail(g.id, true); });
-    sheet.querySelectorAll("[data-similar]").forEach(function(btn){
-      btn.addEventListener("click", function(){ openDetail(btn.getAttribute("data-similar"), true); sheet.scrollTop = 0; });
-    });
+    $("#sheetCompare").addEventListener("click", function(){ toggleCompare(g.id); });
     if(!keepOpen) recordViewed(g.id);
     if(!keepOpen && !dialog.open) dialog.showModal();
   }
+  sheet.addEventListener("click", function(e){
+    var btn = e.target.closest("[data-similar]");
+    if(btn){ openDetail(btn.getAttribute("data-similar"), true); sheet.scrollTop = 0; }
+  });
   dialog.addEventListener("click", function(e){
     var rect = sheet.getBoundingClientRect();
     if(e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom){
@@ -555,6 +583,7 @@
     lockCountdownTimer = setInterval(tick, 500);
   }
   function showLockView(){
+    adminDialog.setAttribute("aria-label", "Panel privasi");
     adminContent.hidden = true;
     adminContent.classList.remove("admin-in");
     lockView.hidden = false;
@@ -569,6 +598,7 @@
     syncLockThrottle();
   }
   function showAdminView(animate){
+    adminDialog.setAttribute("aria-label", "Panel admin");
     lockView.hidden = true;
     adminContent.hidden = false;
     if(animate){
@@ -600,6 +630,7 @@
       btn.disabled = false;
       if(constTimeEqual(hex, ADMIN_HASH)){
         try { sessionStorage.removeItem(ATTEMPT_KEY); sessionStorage.removeItem(LOCKUNTIL_KEY); } catch(err){}
+        lockPass.removeAttribute("aria-invalid");
         setUnlocked(true);
         $("#lockErr").classList.remove("show");
         lockView.classList.add("unlock-out");
@@ -618,6 +649,7 @@
         if(lockRemainingMs() > 0){ syncLockThrottle(); }
         else $("#lockErrText").textContent = "Sandi salah. Panel tetap terkunci." + (attempts >= 3 ? " Sisa percobaan sebelum jeda: " + (5 - attempts) + "." : "");
         $("#lockErr").classList.add("show");
+        lockPass.setAttribute("aria-invalid", "true");
         lockView.classList.remove("shake");
         void lockView.offsetWidth;
         lockView.classList.add("shake");
@@ -668,8 +700,9 @@
     e.preventDefault();
     var name = $("#admName").value.trim();
     var url = $("#admUrl").value.trim();
-    if(!name){ adminMsg("Nama game wajib diisi.", true); $("#admName").focus(); return; }
-    if(!validPlayUrl(url)){ adminMsg("Link download wajib link Google Play resmi (https://play.google.com/…). Link lain ditolak.", true); $("#admUrl").focus(); return; }
+    $("#admName").removeAttribute("aria-invalid"); $("#admUrl").removeAttribute("aria-invalid");
+    if(!name){ adminMsg("Nama game wajib diisi.", true); $("#admName").setAttribute("aria-invalid","true"); $("#admName").focus(); return; }
+    if(!validPlayUrl(url)){ adminMsg("Link download wajib link Google Play resmi (https://play.google.com/…). Link lain ditolak.", true); $("#admUrl").setAttribute("aria-invalid","true"); $("#admUrl").focus(); return; }
     var obj = { name:name, category:$("#admCategory").value };
     var rating = $("#admRating").value.trim();
     var downloads = $("#admDownloads").value.trim();
@@ -816,7 +849,7 @@
     a.addEventListener("click", function(){
       state.favOnly = false;
       syncFavUI();
-      render();
+      render(true);
       setActiveNav(a.getAttribute("data-nav"));
     });
   });
@@ -912,7 +945,7 @@
     var wrap = $("#toastWrap"); if(!wrap) return;
     var el = document.createElement("div");
     el.className = "toast"; el.setAttribute("role", "status");
-    var ms = document.createElement("span"); ms.className = "ms fill"; ms.textContent = icon || "check_circle";
+    var ms = document.createElement("span"); ms.className = "ms fill"; ms.setAttribute("aria-hidden","true"); ms.textContent = icon || "check_circle";
     var tx = document.createElement("span"); tx.textContent = text;
     el.appendChild(ms); el.appendChild(tx);
     if(actionLabel && actionFn){
@@ -966,17 +999,15 @@
     return '<button class="trend-card" type="button" data-rail="' + esc(g.id) + '" aria-label="Lihat detail ' + esc(g.name) + '">' +
       '<span class="tc-cover' + (hasArt(g) ? "" : " plain") + '">' + coverImg(g, "cover-img") + '</span>' +
       '<span class="tc-body"><b>' + esc(g.name) + '</b>' +
-      '<small><span><span class="ms fill star">star</span> ' + esc(g.rating) + '</span><span>' + esc(g.downloads) + ' unduhan</span><span>' + esc(g.genre) + '</span></small></span></button>';
+      '<small><span><span class="ms fill star" aria-hidden="true">star</span> ' + esc(g.rating) + '</span><span>' + esc(g.downloads) + ' unduhan</span><span>' + esc(g.genre) + '</span></small></span></button>';
   }
   function bindRail(el){
     if(!el) return;
-    el.querySelectorAll("[data-rail]").forEach(function(btn){
-      btn.addEventListener("click", function(){
-        if(el._dragged) return;
-        openDetail(btn.getAttribute("data-rail"));
-      });
-    });
     if(el._dragBound) return; el._dragBound = true;
+    el.addEventListener("click", function(e){
+      var btn = e.target.closest("[data-rail]");
+      if(btn && !el._dragged) openDetail(btn.getAttribute("data-rail"));
+    });
     var down = false, startX = 0, startScroll = 0;
     el.addEventListener("pointerdown", function(e){
       down = true; el._dragged = false; startX = e.clientX; startScroll = el.scrollLeft;
@@ -1001,13 +1032,13 @@
     var g = pool[day % pool.length];
     host.innerHTML =
       '<article class="spotlight reveal in">' +
-        (hasArt(g) ? '<img class="spot-img" src="' + esc(coverSrc(g)) + '" alt="Artwork ' + esc(g.name) + '" loading="lazy" decoding="async" />' : '') +
+        (hasArt(g) ? '<img class="spot-img" src="' + esc(coverSrc(g)) + '" alt="" loading="lazy" decoding="async" />' : '') +
         '<div class="spot-in">' +
-          '<span class="hero-chip"><span class="ms fill">today</span>Pilihan hari ini • ' + esc(g.genre) + '</span>' +
+          '<span class="hero-chip"><span class="ms fill" aria-hidden="true">today</span>Pilihan hari ini • ' + esc(g.genre) + '</span>' +
           '<h3>' + esc(g.name) + '</h3><p>' + esc(g.desc) + '</p>' +
           '<div class="spot-actions">' +
-            '<a class="btn btn-filled" href="' + esc(g.url) + '" target="_blank" rel="noopener noreferrer"><span class="ms">download</span>Download</a>' +
-            '<button class="btn btn-glass" type="button" id="spotDetail"><span class="ms">info</span>Lihat detail</button>' +
+            '<a class="btn btn-filled" href="' + esc(g.url) + '" target="_blank" rel="noopener noreferrer"><span class="ms" aria-hidden="true">download</span>Download</a>' +
+            '<button class="btn btn-glass" type="button" id="spotDetail"><span class="ms" aria-hidden="true">info</span>Lihat detail</button>' +
           '</div>' +
         '</div></article>';
     var b = $("#spotDetail");
@@ -1059,23 +1090,29 @@
     var host = $("#recentSearch"); if(!host) return;
     if(!state.recentSearches.length){ host.hidden = true; host.innerHTML = ""; return; }
     host.hidden = false;
-    host.innerHTML = '<span class="rs-label"><span class="ms">history</span>Pencarian terakhir</span>' +
+    host.innerHTML = '<span class="rs-label"><span class="ms" aria-hidden="true">history</span>Pencarian terakhir</span>' +
       state.recentSearches.map(function(q){
         return '<button class="rs-chip" type="button" data-rs="' + esc(q) + '">' + esc(q) + '</button>';
       }).join("") +
       '<button class="rs-clear" type="button" id="rsClear">Hapus</button>';
-    host.querySelectorAll("[data-rs]").forEach(function(btn){
-      btn.addEventListener("click", function(){
+    bindRecentSearches(host);
+  }
+  var rsBound = false;
+  function bindRecentSearches(host){
+    if(rsBound) return; rsBound = true;
+    host.addEventListener("click", function(e){
+      var btn = e.target.closest("[data-rs]");
+      if(btn){
         var q = btn.getAttribute("data-rs");
         searchInput.value = q; state.query = q.toLowerCase();
         $("#searchbar").classList.add("has-text");
-        render();
+        render(true);
         document.getElementById("katalog").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
-      });
-    });
-    var c = $("#rsClear");
-    if(c) c.addEventListener("click", function(){
-      state.recentSearches = []; safeSaveList(RECENT_SEARCH_KEY, []); renderRecentSearches();
+        return;
+      }
+      if(e.target.closest("#rsClear")){
+        state.recentSearches = []; safeSaveList(RECENT_SEARCH_KEY, []); renderRecentSearches();
+      }
     });
   }
   function saveRecentSearch(q){
@@ -1105,7 +1142,21 @@
       state.compare.add(id);
       if(g) toast(state.compare.size === 2 ? "Dua game siap dibandingkan." : g.name + " dipilih. Pilih satu game lagi.", "compare_arrows");
     }
-    syncCompareUI(); render();
+    syncCompareUI(); syncCompareButtons();
+  }
+  function syncCompareButtons(){
+    document.querySelectorAll("[data-compare]").forEach(function(btn){
+      var on = state.compare.has(btn.getAttribute("data-compare"));
+      btn.classList.toggle("on", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var sc = $("#sheetCompare");
+    if(sc && dialog.open){
+      var cur = sheet.getAttribute("data-game");
+      var on2 = cur && state.compare.has(cur);
+      sc.setAttribute("aria-pressed", on2 ? "true" : "false");
+      sc.innerHTML = icon("compare_arrows") + (on2 ? "Dipilih" : "Bandingkan");
+    }
   }
   function syncCompareUI(){
     var tray = $("#compareTray"); if(!tray) return;
@@ -1119,7 +1170,7 @@
   }
   var compareClearBtn = $("#compareClear");
   if(compareClearBtn) compareClearBtn.addEventListener("click", function(){
-    state.compare.clear(); syncCompareUI(); render();
+    state.compare.clear(); syncCompareUI(); syncCompareButtons();
     toast("Pilihan banding dibersihkan.", "close");
   });
   var compareGoBtn = $("#compareGo");
@@ -1143,7 +1194,7 @@
         row("Kategori", g.genre, false) +
         row("Mode", g.mode, false) +
         row("Developer", g.dev, false) +
-        '<a class="dl-btn" style="margin-top:14px" href="' + esc(g.url) + '" target="_blank" rel="noopener noreferrer"><span class="ms">download</span>Download</a>' +
+        '<a class="dl-btn" style="margin-top:14px" href="' + esc(g.url) + '" target="_blank" rel="noopener noreferrer"><span class="ms" aria-hidden="true">download</span>Download</a>' +
         '</div></div>';
     }
     $("#compareSheet").innerHTML =
@@ -1176,12 +1227,17 @@
       return;
     }
     var card = e.target && e.target.closest ? e.target.closest(".card") : null;
-    if(card && e.target === card){
+    if(card && (e.key.indexOf("Arrow") === 0)){
       var cards = Array.prototype.slice.call(grid.querySelectorAll(".card"));
       var i = cards.indexOf(card);
-      if(e.key === "Enter" || e.key === " "){ e.preventDefault(); openDetail(card.getAttribute("data-card")); }
-      else if(e.key === "ArrowRight" || e.key === "ArrowDown"){ e.preventDefault(); if(cards[i + 1]) cards[i + 1].focus(); }
-      else if(e.key === "ArrowLeft" || e.key === "ArrowUp"){ e.preventDefault(); if(cards[i - 1]) cards[i - 1].focus(); }
+      var dir = (e.key === "ArrowRight" || e.key === "ArrowDown") ? 1 : -1;
+      var next = cards[i + dir];
+      if(next){
+        e.preventDefault();
+        var sel = e.target.closest("[data-fav]") ? "[data-fav]" : e.target.closest("[data-compare]") ? "[data-compare]" : "[data-detail]";
+        var t = next.querySelector(sel) || next.querySelector("[data-detail]");
+        if(t) t.focus();
+      }
     }
   });
 
@@ -1233,17 +1289,21 @@
   }
 
 
-  showSkeleton();
-  setTimeout(function(){
-    refreshCatalog();
-    if(/\.github\.io$/.test(window.location.hostname)) showSkeleton();
-    loadGamesJson();
-  }, reducedMotion ? 0 : 380);
+  document.addEventListener("visibilitychange", function(){
+    document.documentElement.classList.toggle("tab-hidden", document.hidden);
+  });
+  /* katalog bawaan langsung tampil; games.json menyusul tanpa skeleton/CLS */
+  refreshCatalog();
+  loadGamesJson();
 
+  /* fallback: ikon tidak boleh hilang selamanya kalau font gagal */
+  setTimeout(function(){ document.documentElement.classList.add("icons-ready"); }, 1500);
   if(document.fonts && document.fonts.load){
     document.fonts.load('24px "Material Symbols Rounded"').then(function(loaded){
       if(loaded && loaded.length) document.documentElement.classList.add("icons-ready");
       moveNavIndicator();
-    }).catch(function(){});
+    }).catch(function(){ document.documentElement.classList.add("icons-ready"); });
+  } else {
+    document.documentElement.classList.add("icons-ready");
   }
 })();
