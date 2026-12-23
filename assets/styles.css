@@ -300,7 +300,7 @@ section{margin-top:44px;scroll-margin-top:calc(var(--appbar-h) + 152px)}
   background:var(--surface-low);border:1px dashed var(--outline);color:var(--on-surface-variant)}
 .empty .ms{font-size:52px;color:var(--primary)}
 .empty h3{color:var(--on-surface);margin:12px 0 6px;font-size:1.25rem}
-.empty p{margin:0 0 20px}
+.empty p{margin:0 auto 20px;max-width:52ch}
 
 /* ============ Top chart (list) ============ */
 .chart{background:var(--surface-low);border:1px solid var(--outline-variant);
@@ -319,6 +319,10 @@ section{margin-top:44px;scroll-margin-top:calc(var(--appbar-h) + 152px)}
 .chart-meta{text-align:right;font-weight:500;font-size:.92rem;flex:none}
 .chart-meta small{display:block;color:var(--on-surface-variant);font-weight:500}
 .chart-meta .star{color:var(--star);vertical-align:-3px;font-size:17px}
+.chart-empty{display:flex;align-items:center;gap:14px;padding:20px 18px;
+  color:var(--on-surface-variant)}
+.chart-empty .ms{font-size:32px;color:var(--primary);flex:none}
+.chart-empty p{margin:0}
 
 /* ============ Steps / safety / FAQ ============ */
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}

@@ -1,58 +1,10 @@
 (function(){
   "use strict";
 
-  var BUILTIN_GAMES = [
-    { id:"mlbb", cover:"assets/covers/mlbb.webp", name:"Mobile Legends: Bang Bang", dev:"MOONTON", genre:"MOBA", icon:"swords",
-      rating:"3,8", reviews:"38 jt", downloads:"500 jt+", mode:"5v5 Online", tile:[0,0],
-      desc:"MOBA 5v5 paling populer di Indonesia. Matchmaking cepat, pertandingan sekitar 10 menit — laning, jungling, team fight, hancurkan turret lawan bareng squad-mu.",
-      tags:["5v5","Ranked","Mabar","Esports"],
-      url:"https://play.google.com/store/apps/details?id=com.mobile.legends&hl=id&gl=AL" },
-    { id:"pubg", cover:"assets/covers/pubg.webp", name:"PUBG MOBILE", dev:"Level Infinite", genre:"Battle Royale", icon:"paragliding",
-      rating:"4,3", reviews:"48,9 jt", downloads:"1 M+", mode:"100 Pemain", tile:[1,0],
-      desc:"Battle royale orisinal di mobile. Terjun ke Erangel dan map lainnya, loot senjata terbaik, dan jadilah yang terakhir bertahan di antara 100 pemain.",
-      tags:["Battle Royale","Shooter","Squad","Realistis"],
-      url:"https://play.google.com/store/apps/details/PUBG_MOBILE_1_5_Z%C3%9CNDUNG?id=com.tencent.ig&hl=id" },
-    { id:"genshin", cover:"assets/covers/genshin.webp", name:"Genshin Impact", dev:"COGNOSPHERE PTE. LTD.", genre:"RPG", icon:"auto_awesome",
-      rating:"3,3", reviews:"5,02 jt", downloads:"100 jt+", mode:"Open World", tile:[2,0],
-      desc:"Jelajahi Teyvat, dunia open-world penuh tujuh elemen. Panjat, berenang, dan meluncur bebas sambil mengungkap misteri saudaramu yang hilang.",
-      tags:["Open World","Anime","Elemen","Cerita"],
-      url:"https://play.google.com/store/apps/details?id=com.miHoYo.GenshinImpact&hl=id" },
-    { id:"ffmax", cover:"assets/covers/ffmax.webp", name:"Free Fire MAX", dev:"GARENA INTERNATIONAL I", genre:"Battle Royale", icon:"local_fire_department",
-      rating:"4,5", reviews:"31,8 jt", downloads:"500 jt+", mode:"50 Pemain", tile:[3,0],
-      desc:"Survival shooter serba cepat: 50 pemain, satu pulau, 10 menit per pertandingan. Grafis HD tapi tetap ringan untuk banyak HP.",
-      tags:["Battle Royale","Cepat","Ringan","Clash Squad"],
-      url:"https://play.google.com/store/apps/details?id=com.dts.freefiremax&hl=in&gl=US" },
-    { id:"roblox", cover:"assets/covers/roblox.webp", name:"Roblox", dev:"Roblox Corporation", genre:"Sandbox", icon:"view_in_ar",
-      rating:"4,3", reviews:"54,8 jt", downloads:"1 M+", mode:"Multiplayer", tile:[4,0],
-      desc:"Jutaan game buatan komunitas dalam satu aplikasi — obby, tycoon, roleplay, sampai simulasi. Main gratis bareng teman dari seluruh dunia.",
-      tags:["Sandbox","Komunitas","Kreatif","Semua Genre"],
-      url:"https://play.google.com/store/apps/details/roblox?id=com.roblox.client&hl=id" },
-    { id:"codm", cover:"assets/covers/codm.webp", name:"Call of Duty: Mobile - Garena", dev:"Garena Mobile Private", genre:"FPS", icon:"target",
-      rating:"4,0", reviews:"3,85 jt", downloads:"50 jt+", mode:"FPS Online", tile:[0,1],
-      desc:"FPS legendaris versi mobile untuk region Garena: mode multiplayer klasik, battle royale, map ikonik, dan loadout senjata yang bisa diutak-atik.",
-      tags:["FPS","Multiplayer","Battle Royale","Ranked"],
-      url:"https://play.google.com/store/apps/details?id=com.garena.game.codm" },
-    { id:"efootball", cover:"assets/covers/efootball.webp", name:"eFootball™", dev:"KONAMI", genre:"Olahraga", icon:"sports_soccer",
-      rating:"4,1", reviews:"19,4 jt", downloads:"100 jt+", mode:"Sepak Bola", tile:[1,1],
-      desc:"Sepak bola realistis dari KONAMI. Bangun tim impianmu, mainkan event mingguan, dan adu strategi melawan pemain lain. Siapkan sekitar 3,2 GB ruang kosong.",
-      tags:["Sepak Bola","Tim Impian","Online","Event"],
-      url:"https://play.google.com/store/apps/details/eFootball_2024?id=jp.konami.pesam&hl=id" },
-    { id:"hsr", cover:"assets/covers/hsr.webp", name:"Honkai: Star Rail", dev:"COGNOSPHERE PTE. LTD.", genre:"RPG", icon:"rocket_launch",
-      rating:"3,7", reviews:"504 rb", downloads:"10 jt+", mode:"Turn-Based", tile:[2,1],
-      desc:"Naik Astral Express dan jelajahi galaksi. RPG turn-based sinematik dengan cerita sci-fi fantasi dan pertarungan strategi yang memuaskan.",
-      tags:["Turn-Based","Anime","Sci-Fi","Cerita"],
-      url:"https://play.google.com/store/apps/details?id=com.HoYoverse.hkrpgoversea&hl=en_SG" },
-    { id:"coc", cover:"assets/covers/coc.webp", name:"Clash of Clans", dev:"Supercell", genre:"Strategi", icon:"castle",
-      rating:"4,5", reviews:"61,1 jt", downloads:"500 jt+", mode:"Bangun & Serang", tile:[3,1],
-      desc:"Bangun desa, latih pasukan, dan serang markas pemain lain. Strategi legendaris Supercell yang masih ramai clan war sampai sekarang.",
-      tags:["Strategi","Clan War","Bangun Desa","Klasik"],
-      url:"https://play.google.com/store/apps/details?id=com.supercell.clashofclans&hl=id-ID" },
-    { id:"wuwa", cover:"assets/covers/wuwa.webp", name:"Wuthering Waves", dev:"HK KURO GAMES LIMITED", genre:"RPG", icon:"waves",
-      rating:"4,4", reviews:"504 rb", downloads:"10 jt+", mode:"Open World", tile:[4,1],
-      desc:"Action RPG open-world dengan combat cepat dan bebas di Solaris-3. Pemenang Players' Voice di The Game Awards — wajib coba buat pecinta anime RPG.",
-      tags:["Open World","Anime","Action","Cerita"],
-      url:"https://play.google.com/store/apps/details?id=com.kurogame.wutheringwaves.global" }
-  ];
+  /* Katalog sengaja dikosongkan: tidak ada game bawaan.
+     Satu-satunya sumber game adalah games.json, yang hanya bisa diubah
+     pemilik indxgams (akun GitHub hangxn) lewat Panel Admin. */
+  var BUILTIN_GAMES = [];
 
   var GAMES = BUILTIN_GAMES.slice();
 
@@ -79,27 +31,45 @@
     state.favorites.forEach(function(id){ if(!ids.has(id)) state.favorites.delete(id); });
     if(state.favorites.size !== before) saveFavorites();
   }
+  /* Buang id tersimpan yang tidak ada di katalog saat ini (favorit,
+     terakhir dilihat, pilihan banding). Hanya dipanggil setelah katalog
+     final, supaya game dari games.json tidak ikut terhapus saat loading.
+     Katalog kosong juga membersihkan pencarian terakhir lama. */
+  function pruneStoredGameState(){
+    pruneFavorites();
+    var ids = new Set(GAMES.map(function(g){ return g.id; }));
+    var recent = state.recentlyViewed.filter(function(id){ return ids.has(id); });
+    if(recent.length !== state.recentlyViewed.length){
+      state.recentlyViewed = recent;
+      safeSaveList(RECENT_VIEW_KEY, recent);
+    }
+    state.compare.forEach(function(id){ if(!ids.has(id)) state.compare.delete(id); });
+    if(!GAMES.length && state.recentSearches.length){
+      state.recentSearches = [];
+      safeSaveList(RECENT_SEARCH_KEY, []);
+    }
+  }
   var RECENT_SEARCH_KEY = "indxgams-recent-searches";
   var RECENT_VIEW_KEY = "indxgams-recently-viewed";
   var state = { category:"Semua", query:"", sort:"populer", favOnly:false, favorites:loadFavorites(),
     compare:new Set(), recentSearches:safeLoadList(RECENT_SEARCH_KEY, 6, 60),
     recentlyViewed:safeLoadList(RECENT_VIEW_KEY, 6, 120) };
   var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* Di GitHub Pages katalog diambil dari games.json; sebelum fetch selesai
+     katalog belum final, jadi jangan prune favorit/riwayat dan jangan
+     tampilkan klaim "belum ada game" lebih dulu. Di pratinjau lain tidak
+     ada games.json, katalog kosong adalah keadaan final. */
+  var catalogWillLoad = !!window.fetch && /\.github\.io$/.test(window.location.hostname);
+  var catalogLoaded = !catalogWillLoad;
 
   function $(s, el){ return (el||document).querySelector(s); }
   function icon(name, cls){ return '<span class="ms' + (cls ? " " + cls : "") + '" aria-hidden="true">' + esc(name) + "</span>"; }
-  /* Artwork tiap game file persegi terpisah; ditampilkan via <img object-fit:cover>
-     di wadah 16/10 (kartu), 16/9 (banner detail), 16/10 (thumb) — di-crop
-     proporsional, tidak pernah ditarik/gepeng. tile lama [kolom,baris] dari
-     games.json dipetakan ke file artwork yang sama. */
-  var TILE_COVERS = ["mlbb","pubg","genshin","ffmax","roblox","codm","efootball","hsr","coc","wuwa"];
+  /* Cover game hanya dari field cover (URL https) di games.json;
+     ditampilkan via <img object-fit:cover> di wadah 16/10 (kartu),
+     16/9 (banner detail), 16/10 (thumb) — di-crop proporsional,
+     tidak pernah ditarik/gepeng. Tanpa cover: placeholder ikon kategori. */
   function coverSrc(g){
-    if(g.cover) return g.cover;
-    if(g.tile){
-      var idx = g.tile[1] * 5 + g.tile[0];
-      if(TILE_COVERS[idx]) return "assets/covers/" + TILE_COVERS[idx] + ".webp";
-    }
-    return "";
+    return g.cover || "";
   }
   function hasArt(g){ return !!coverSrc(g); }
   function coverImg(g, cls){
@@ -282,6 +252,24 @@
       : "";
 
     if(!list.length){
+      if(!catalogLoaded && !state.query && !state.favOnly){
+        grid.innerHTML =
+          '<div class="empty">' +
+            '<span class="ms" aria-hidden="true">sports_esports</span>' +
+            "<h3>Memuat katalog\u2026</h3>" +
+            "<p>Mengambil daftar game terbaru indxgams.</p>" +
+          "</div>";
+        return;
+      }
+      if(!GAMES.length){
+        grid.innerHTML =
+          '<div class="empty">' +
+            '<span class="ms" aria-hidden="true">sports_esports</span>' +
+            "<h3>Belum ada game</h3>" +
+            "<p>Pemilik indxgams sedang menambahkan game satu per satu. Game yang sudah ditambahkan akan tampil di sini.</p>" +
+          "</div>";
+        return;
+      }
       grid.innerHTML =
         '<div class="empty">' +
           '<span class="ms" aria-hidden="true">search_off</span>' +
@@ -397,7 +385,7 @@
     }
     $("#catalogSub").textContent = state.favOnly
       ? "Game yang kamu simpan dengan ikon hati."
-      : "Game Android terpopuler, siap di-download gratis dari Google Play.";
+      : "Game pilihan pemilik indxgams, siap di-download dari Google Play.";
     moveNavIndicator();
   }
   function showFavorites(){
@@ -432,6 +420,14 @@
 
   /* ---------- top chart ---------- */
   function buildChart(){
+    if(!GAMES.length){
+      $("#chart").innerHTML =
+        '<div class="chart-empty"><span class="ms" aria-hidden="true">leaderboard</span>' +
+        "<p>" + (catalogLoaded
+          ? "Belum ada game di Top Chart. Peringkat akan muncul setelah pemilik indxgams menambahkan game."
+          : "Memuat Top Chart\u2026") + "</p></div>";
+      return;
+    }
     var top = GAMES.slice().sort(function(a, b){
       return parseDownloads(b.downloads) - parseDownloads(a.downloads);
     }).slice(0, 5);
@@ -719,11 +715,12 @@
   /* ---------- katalog dari games.json (diubah pemilik via GitHub) ----------
      Format: array objek. Wajib: name, downloadUrl.
      Opsional: category, developer, rating, downloads, size, mode,
-     description, cover (URL gambar), icon (nama Material Symbol), tags (array).
-     MERGE, bukan replace: game bawaan selalu tampil, game dari games.json
-     ditambahkan di sampingnya. Entri games.json dengan id/slug/nama yang sama
-     dengan game bawaan menimpa (override) entri bawaan tersebut.
-     Jika games.json kosong/tidak bisa dimuat (mis. pratinjau), katalog bawaan dipakai. */
+     description, cover (URL gambar https), icon (nama Material Symbol),
+     tags (array).
+     games.json adalah SATU-SATUNYA sumber katalog — tidak ada game bawaan.
+     Entri dengan id/slug/nama yang sama didedupe (entri terakhir menang).
+     Jika games.json kosong/tidak bisa dimuat, katalog tampil kosong
+     dengan empty state, bukan game contoh. */
   var CATEGORY_ICONS = {};
   CATEGORIES.forEach(function(c){ CATEGORY_ICONS[c.name] = c.icon; });
   function slugify(t){
@@ -748,7 +745,6 @@
       downloads: raw.downloads != null && String(raw.downloads).trim() ? String(raw.downloads).trim() : "\u2014",
       size: raw.size != null ? String(raw.size).trim() : "",
       mode: String(raw.mode || "Android").trim() || "Android",
-      tile: (Array.isArray(raw.tile) && raw.tile.length === 2) ? raw.tile : null,
       cover: validHttpsUrl(raw.cover) ? String(raw.cover).trim() : "",
       desc: String(raw.description || raw.desc || "").trim(),
       tags: Array.isArray(raw.tags) ? raw.tags.map(String) : [genre],
@@ -756,7 +752,7 @@
     };
   }
   function refreshCatalog(){
-    pruneFavorites();
+    if(catalogLoaded) pruneStoredGameState();
     buildChips();
     buildChart();
     buildSpotlight();
@@ -764,47 +760,49 @@
     buildRecent();
     renderRecentSearches();
     syncCompareUI();
-    $("#heroCount").textContent = GAMES.length + " game pilihan";
+    $("#heroCount").textContent = catalogLoaded ? GAMES.length + " game" : "Memuat game\u2026";
+    var hint = $("#adminCatalogHint");
+    if(hint){
+      hint.innerHTML = GAMES.length
+        ? "<b>Katalog saat ini berisi " + GAMES.length + " game</b> dari games.json. Tambahkan game berikutnya satu per satu: buat snippet di bawah, tempel ke games.json di GitHub, lalu commit."
+        : "<b>Katalog saat ini kosong.</b> Game pertama yang kamu buat snippet-nya di bawah, lalu kamu tempel dan commit ke <b>games.json</b> di GitHub, akan langsung tampil di katalog. Tambahkan game berikutnya satu per satu dengan cara yang sama.";
+    }
     syncFavUI();
     render();
   }
   function loadGamesJson(){
     /* games.json hanya ada di repo GitHub Pages. Di pratinjau lain file itu
-       memang tidak ada, jadi jangan fetch — katalog bawaan langsung dipakai
-       dan konsol tetap bersih tanpa 404. */
-    if(!window.fetch || !/\.github\.io$/.test(window.location.hostname)) return;
+       memang tidak ada, jadi jangan fetch — katalog kosong tampil dengan
+       empty state dan konsol tetap bersih tanpa 404. */
+    if(!catalogWillLoad) return;
     fetch("games.json", { cache:"no-cache" }).then(function(res){
       if(!res.ok) throw new Error("games.json " + res.status);
       return res.json();
     }).then(function(data){
       var arr = Array.isArray(data) ? data : (data && Array.isArray(data.games) ? data.games : []);
-      if(!arr.length) return; /* games.json kosong: katalog bawaan tetap tampil */
-      /* Merge: mulai dari katalog bawaan, tambahkan game games.json.
-         Dedupe/override berdasarkan id, slug id, atau slug nama. */
-      var merged = BUILTIN_GAMES.slice();
+      /* Dedupe berdasarkan id, slug id, atau slug nama; entri terakhir
+         menggantikan entri sebelumnya di posisi yang sama. */
+      var list = [];
       function keysOf(g){ return [g.id, slugify(g.id), slugify(g.name)]; }
       arr.forEach(function(raw){
         var g = normalizeGame(raw);
         if(!g) return;
         var gKeys = keysOf(g);
         var idx = -1;
-        for(var i = 0; i < merged.length; i++){
-          var mKeys = keysOf(merged[i]);
+        for(var i = 0; i < list.length; i++){
+          var mKeys = keysOf(list[i]);
           if(gKeys.some(function(k){ return mKeys.indexOf(k) !== -1; })){ idx = i; break; }
         }
-        if(idx === -1){
-          merged.push(g);
-        } else {
-          /* Override entri yang sama di posisi semula; artwork bawaan
-             dipertahankan kalau entri baru tidak membawa cover/tile. */
-          if(!g.cover && !g.tile && merged[idx].tile) g.tile = merged[idx].tile;
-          merged[idx] = g;
-        }
+        if(idx === -1) list.push(g); else list[idx] = g;
       });
-      GAMES = merged;
+      GAMES = list;
+      catalogLoaded = true;
       refreshCatalog();
     }).catch(function(err){
-      if(window.console && console.warn) console.warn("indxgams: games.json tidak bisa dimuat, katalog bawaan dipakai.", err);
+      catalogLoaded = true;
+      GAMES = [];
+      refreshCatalog();
+      if(window.console && console.warn) console.warn("indxgams: games.json tidak bisa dimuat, katalog ditampilkan kosong.", err);
     });
   }
 
@@ -895,7 +893,7 @@
   var shareSiteBtn = $("#shareSite");
   if(shareSiteBtn) shareSiteBtn.addEventListener("click", function(){
     var data = { title: "indxgams — Download Game Android",
-      text: "Katalog game Android populer. Semua tombol download menuju Google Play resmi.",
+      text: "Katalog game Android pilihan pemilik indxgams. Semua tombol download menuju Google Play resmi.",
       url: "https://hangxn.github.io/indxgams/" };
     if(navigator.share){
       navigator.share(data).catch(function(err){
@@ -970,7 +968,10 @@
     });
   }
   function buildSpotlight(){
-    var host = $("#spotlight"); if(!host || !GAMES.length) return;
+    var host = $("#spotlight"); if(!host) return;
+    var sec = $("#spotlightSec");
+    if(sec) sec.hidden = !GAMES.length;
+    if(!GAMES.length){ host.innerHTML = ""; return; }
     var day = Math.floor(Date.now() / 86400000);
     var pool = GAMES.slice().sort(function(a,b){ return parseDownloads(b.downloads) - parseDownloads(a.downloads); });
     var g = pool[day % pool.length];
@@ -990,6 +991,9 @@
   }
   function buildTrending(){
     var rail = $("#trendRail"); if(!rail) return;
+    var sec = $("#trendingSec");
+    if(sec) sec.hidden = !GAMES.length;
+    if(!GAMES.length){ rail.innerHTML = ""; return; }
     var top = GAMES.slice().sort(function(a,b){ return parseDownloads(b.downloads) - parseDownloads(a.downloads); }).slice(0, 8);
     rail.innerHTML = top.map(railCard).join("");
     bindRail(rail);
@@ -1300,7 +1304,7 @@
   }
 
 
-  /* katalog bawaan langsung tampil; games.json menyusul tanpa CLS */
+  /* katalog kosong/loading langsung tampil; games.json menyusul */
   refreshCatalog();
   loadGamesJson();
 
