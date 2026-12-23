@@ -85,7 +85,6 @@
     compare:new Set(), recentSearches:safeLoadList(RECENT_SEARCH_KEY, 6, 60),
     recentlyViewed:safeLoadList(RECENT_VIEW_KEY, 6, 120) };
   var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var finePointer = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   function $(s, el){ return (el||document).querySelector(s); }
   function icon(name, cls){ return '<span class="ms' + (cls ? " " + cls : "") + '" aria-hidden="true">' + esc(name) + "</span>"; }
@@ -235,18 +234,10 @@
         syncFavUI();
         chipsEl.querySelectorAll(".chip").forEach(function(c){ c.setAttribute("aria-pressed","false"); });
         b.setAttribute("aria-pressed","true");
-        render(true);
+        render();
       });
       chipsEl.appendChild(b);
     });
-  }
-
-  /* ---------- ticker ---------- */
-  function buildTicker(){
-    var tickHTML = GAMES.map(function(g){
-      return "<span>" + esc(g.name) + '<span class="ms fill" aria-hidden="true">star</span></span>';
-    }).join("");
-    $("#ticker").innerHTML = tickHTML + tickHTML;
   }
 
   /* ---------- catalog ---------- */
@@ -279,10 +270,7 @@
     return list;
   }
 
-  var firstRender = true;
-  function render(animate){
-    grid.classList.toggle("animate-in", !!animate || firstRender);
-    firstRender = false;
+  function render(){
     var list = filtered();
     var label = state.favOnly ? "game favorit" : (state.category === "Semua" ? "game" : "game " + state.category);
     $("#resultCount").textContent = list.length
@@ -302,10 +290,10 @@
       return;
     }
 
-    grid.innerHTML = list.map(function(g, i){
+    grid.innerHTML = list.map(function(g){
       var fav = state.favorites.has(g.id);
       return '' +
-      '<article class="card" data-card="' + esc(g.id) + '" style="animation-delay:' + (Math.min(i,12)*55) + 'ms">' +
+      '<article class="card" data-card="' + esc(g.id) + '">' +
         '<div class="cover' + (hasArt(g) ? "" : " plain") + '">' +
           coverImg(g, "cover-img") +
           (hasArt(g) ? "" : '<span class="big-icon" aria-hidden="true"><span class="ms fill" aria-hidden="true">' + esc(g.icon) + "</span></span>") +
@@ -352,7 +340,7 @@
       c.setAttribute("aria-pressed", i === 0 ? "true" : "false");
     });
     syncFavUI();
-    render(true);
+    render();
   }
 
   /* ---------- favorites ---------- */
@@ -409,7 +397,7 @@
   function showFavorites(){
     state.favOnly = !state.favOnly;
     syncFavUI();
-    render(true);
+    render();
     document.getElementById("katalog").scrollIntoView({ behavior:"smooth" });
   }
   $("#favToggle").addEventListener("click", showFavorites);
@@ -433,7 +421,7 @@
   });
   $("#sort").addEventListener("change", function(e){
     state.sort = e.target.value;
-    render(true);
+    render();
   });
 
   /* ---------- top chart ---------- */
@@ -443,7 +431,7 @@
     }).slice(0, 5);
     $("#chart").innerHTML = top.map(function(g, i){
       return '' +
-      '<button class="chart-row" style="--i:' + i + '" data-chart="' + esc(g.id) + '" type="button" aria-label="Lihat detail ' + esc(g.name) + '">' +
+      '<button class="chart-row" data-chart="' + esc(g.id) + '" type="button" aria-label="Lihat detail ' + esc(g.name) + '">' +
         '<span class="rank">' + (i+1) + "</span>" +
         '<span class="thumb' + (hasArt(g) ? "" : " plain") + '">' + coverImg(g, "thumb-img") + "</span>" +
         '<span class="chart-info"><b>' + esc(g.name) + "</b><small>" + esc(g.genre) + " \u2022 " + esc(g.dev) + "</small></span>" +
@@ -585,9 +573,7 @@
   function showLockView(){
     adminDialog.setAttribute("aria-label", "Panel privasi");
     adminContent.hidden = true;
-    adminContent.classList.remove("admin-in");
     lockView.hidden = false;
-    lockView.classList.remove("unlock-out");
     lockPass.value = "";
     lockPass.type = "password";
     var tgl = $("#passToggle");
@@ -597,21 +583,16 @@
     $("#lockErr").classList.remove("show");
     syncLockThrottle();
   }
-  function showAdminView(animate){
+  function showAdminView(){
     adminDialog.setAttribute("aria-label", "Panel admin");
     lockView.hidden = true;
     adminContent.hidden = false;
-    if(animate){
-      adminContent.classList.remove("admin-in");
-      void adminContent.offsetWidth;
-      adminContent.classList.add("admin-in");
-    }
   }
   function openAdmin(e){
     if(e) e.preventDefault();
-    if(isUnlocked()){ showAdminView(false); setUnlocked(true); } else showLockView();
+    if(isUnlocked()){ showAdminView(); setUnlocked(true); } else showLockView();
     if(!adminDialog.open) adminDialog.showModal();
-    if(!isUnlocked()) setTimeout(function(){ lockPass.focus(); }, 380);
+    if(!isUnlocked()) setTimeout(function(){ lockPass.focus(); }, 60);
   }
   function sha256Hex(text){
     if(!(window.crypto && crypto.subtle && window.TextEncoder)) return Promise.reject(new Error("crypto unavailable"));
@@ -633,8 +614,8 @@
         lockPass.removeAttribute("aria-invalid");
         setUnlocked(true);
         $("#lockErr").classList.remove("show");
-        lockView.classList.add("unlock-out");
-        setTimeout(function(){ showAdminView(true); lockPass.value = ""; }, reducedMotion ? 0 : 430);
+        showAdminView();
+        lockPass.value = "";
       } else {
         var attempts = 0;
         try {
@@ -771,7 +752,6 @@
   function refreshCatalog(){
     pruneFavorites();
     buildChips();
-    buildTicker();
     buildChart();
     buildSpotlight();
     buildTrending();
@@ -786,7 +766,7 @@
     /* games.json hanya ada di repo GitHub Pages. Di pratinjau lain file itu
        memang tidak ada, jadi jangan fetch — katalog bawaan langsung dipakai
        dan konsol tetap bersih tanpa 404. */
-    if(!window.fetch || !/\.github\.io$/.test(window.location.hostname)) { hideSkeleton(); return; }
+    if(!window.fetch || !/\.github\.io$/.test(window.location.hostname)) return;
     fetch("games.json", { cache:"no-cache" }).then(function(res){
       if(!res.ok) throw new Error("games.json " + res.status);
       return res.json();
@@ -817,23 +797,9 @@
       });
       GAMES = merged;
       refreshCatalog();
-    }).then(hideSkeleton).catch(function(err){
-      hideSkeleton();
+    }).catch(function(err){
       if(window.console && console.warn) console.warn("indxgams: games.json tidak bisa dimuat, katalog bawaan dipakai.", err);
     });
-  }
-
-  /* ---------- reveal on scroll ---------- */
-  if("IntersectionObserver" in window){
-    var io = new IntersectionObserver(function(entries){
-      entries.forEach(function(en){
-        if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
-      });
-    }, { threshold: .05, rootMargin: "0px 0px 12% 0px" });
-    setTimeout(function(){ document.querySelectorAll(".reveal").forEach(function(el){ el.classList.add("in"); }); }, 2800);
-    document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
-  } else {
-    document.querySelectorAll(".reveal").forEach(function(el){ el.classList.add("in"); });
   }
 
   /* ---------- bottom nav state ---------- */
@@ -849,7 +815,7 @@
     a.addEventListener("click", function(){
       state.favOnly = false;
       syncFavUI();
-      render(true);
+      render();
       setActiveNav(a.getAttribute("data-nav"));
     });
   });
@@ -865,80 +831,32 @@
     });
   }
 
-  /* ---------- liquid glass motion: pill meluncur, parallax, tilt, glow ---------- */
+  /* ---------- navigation bar: pill indikator Material ---------- */
   function moveNavIndicator(){
     var nav = $("#bottomNav"), ind = $("#navIndicator");
     if(!nav || !ind) return;
     requestAnimationFrame(function(){
       var active = nav.querySelector(".active");
       if(!active){ ind.style.opacity = "0"; return; }
-      ind.style.width = active.offsetWidth + "px";
-      ind.style.transform = "translateX(" + active.offsetLeft + "px)";
+      ind.style.transform = "translateX(" + (active.offsetLeft + (active.offsetWidth - 64) / 2) + "px)";
       ind.style.opacity = "1";
     });
   }
   window.addEventListener("resize", moveNavIndicator);
   window.addEventListener("load", moveNavIndicator);
   setTimeout(moveNavIndicator, 450);
-  setTimeout(moveNavIndicator, 1400);
 
-  /* stagger reveal per grup */
-  document.querySelectorAll(".steps, .faq").forEach(function(group){
-    Array.prototype.forEach.call(group.children, function(el, i){
-      el.style.setProperty("--rd", (i * 0.12) + "s");
-    });
-  });
-
-  /* scroll: progress bar, header glass, hero parallax (rAF, transform only) */
-  var heroMedia = $("#heroMedia"), heroEl = $("#hero");
-  var progressEl = $("#scrollProgress"), headerEl = $("#appHeader");
+  /* top app bar: permukaan naik saat halaman digeser */
+  var headerEl = $("#appHeader");
   var scrollTicking = false;
   function onScrollFrame(){
     scrollTicking = false;
-    var y = window.scrollY || 0;
-    var max = document.documentElement.scrollHeight - window.innerHeight;
-    progressEl.style.transform = "scaleX(" + (max > 0 ? Math.min(1, y / max) : 0) + ")";
-    headerEl.classList.toggle("scrolled", y > 24);
-    if(!reducedMotion && heroMedia && heroEl){
-      var r = heroEl.getBoundingClientRect();
-      if(r.bottom > 0 && r.top < window.innerHeight){
-        heroMedia.style.transform = "translate3d(0," + (-r.top * 0.16) + "px,0)";
-      }
-    }
+    headerEl.classList.toggle("scrolled", (window.scrollY || 0) > 24);
   }
   window.addEventListener("scroll", function(){
     if(!scrollTicking){ scrollTicking = true; requestAnimationFrame(onScrollFrame); }
   }, { passive:true });
   onScrollFrame();
-
-  /* kartu: sheen mengikuti pointer + tilt halus (desktop saja) */
-  if(finePointer && !reducedMotion){
-    grid.addEventListener("pointermove", function(e){
-      var card = e.target.closest(".card");
-      if(!card) return;
-      var r = card.getBoundingClientRect();
-      var px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-      card.style.setProperty("--mx", (px * 100) + "%");
-      card.style.setProperty("--my", (py * 100) + "%");
-      card.style.transform = "perspective(900px) translateY(-8px) rotateX(" + ((0.5 - py) * 5) + "deg) rotateY(" + ((px - 0.5) * 6) + "deg)";
-    });
-    grid.addEventListener("pointerout", function(e){
-      var card = e.target.closest(".card");
-      if(card && !card.contains(e.relatedTarget)) card.style.transform = "";
-    });
-    /* cahaya ambient mengikuti kursor, di-lerp biar liquid */
-    var glow = $("#cursorGlow"), gx = innerWidth / 2, gy = innerHeight / 3, tx = gx, ty = gy, glowOn = false;
-    document.addEventListener("pointermove", function(e){
-      tx = e.clientX; ty = e.clientY;
-      if(!glowOn){ glowOn = true; glow.style.opacity = "1"; requestAnimationFrame(glowFrame); }
-    }, { passive:true });
-    function glowFrame(){
-      gx += (tx - gx) * 0.07; gy += (ty - gy) * 0.07;
-      glow.style.transform = "translate3d(" + gx + "px," + gy + "px,0)";
-      if(Math.abs(tx - gx) > 0.5 || Math.abs(ty - gy) > 0.5) requestAnimationFrame(glowFrame);
-      else glowOn = false;
-    }
-  }
 
   /* ---------- toast ---------- */
   function toast(text, icon, actionLabel, actionFn){
@@ -984,16 +902,6 @@
     }
   }
 
-  /* ---------- skeleton ---------- */
-  var skeletonOn = false;
-  function showSkeleton(){
-    skeletonOn = true;
-    grid.innerHTML = [0,1,2,3].map(function(){
-      return '<div class="skel" aria-hidden="true"><i class="sk-cover"></i><i class="sk-line"></i><i class="sk-line short"></i><i class="sk-line"></i></div>';
-    }).join("");
-  }
-  function hideSkeleton(){ if(skeletonOn){ skeletonOn = false; render(); } }
-
   /* ---------- pilihan hari ini + tren + terakhir dilihat ---------- */
   function railCard(g){
     return '<button class="trend-card" type="button" data-rail="' + esc(g.id) + '" aria-label="Lihat detail ' + esc(g.name) + '">' +
@@ -1002,27 +910,10 @@
       '<small><span><span class="ms fill star" aria-hidden="true">star</span> ' + esc(g.rating) + '</span><span>' + esc(g.downloads) + ' unduhan</span><span>' + esc(g.genre) + '</span></small></span></button>';
   }
   function bindRail(el){
-    if(!el) return;
-    if(el._dragBound) return; el._dragBound = true;
+    if(!el || el._bound) return; el._bound = true;
     el.addEventListener("click", function(e){
       var btn = e.target.closest("[data-rail]");
-      if(btn && !el._dragged) openDetail(btn.getAttribute("data-rail"));
-    });
-    var down = false, startX = 0, startScroll = 0;
-    el.addEventListener("pointerdown", function(e){
-      down = true; el._dragged = false; startX = e.clientX; startScroll = el.scrollLeft;
-    });
-    el.addEventListener("pointermove", function(e){
-      if(!down) return;
-      var dx = e.clientX - startX;
-      if(Math.abs(dx) > 6){ el._dragged = true; el.classList.add("dragging"); }
-      if(el._dragged) el.scrollLeft = startScroll - dx;
-    });
-    ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
-      el.addEventListener(ev, function(){
-        down = false; el.classList.remove("dragging");
-        setTimeout(function(){ el._dragged = false; }, 60);
-      });
+      if(btn) openDetail(btn.getAttribute("data-rail"));
     });
   }
   function buildSpotlight(){
@@ -1031,14 +922,14 @@
     var pool = GAMES.slice().sort(function(a,b){ return parseDownloads(b.downloads) - parseDownloads(a.downloads); });
     var g = pool[day % pool.length];
     host.innerHTML =
-      '<article class="spotlight reveal in">' +
+      '<article class="spotlight">' +
         (hasArt(g) ? '<img class="spot-img" src="' + esc(coverSrc(g)) + '" alt="" loading="lazy" decoding="async" />' : '') +
         '<div class="spot-in">' +
           '<span class="hero-chip"><span class="ms fill" aria-hidden="true">today</span>Pilihan hari ini • ' + esc(g.genre) + '</span>' +
           '<h3>' + esc(g.name) + '</h3><p>' + esc(g.desc) + '</p>' +
           '<div class="spot-actions">' +
             '<a class="btn btn-filled" href="' + esc(g.url) + '" target="_blank" rel="noopener noreferrer"><span class="ms" aria-hidden="true">download</span>Download</a>' +
-            '<button class="btn btn-glass" type="button" id="spotDetail"><span class="ms" aria-hidden="true">info</span>Lihat detail</button>' +
+            '<button class="btn btn-tonal" type="button" id="spotDetail"><span class="ms" aria-hidden="true">info</span>Lihat detail</button>' +
           '</div>' +
         '</div></article>';
     var b = $("#spotDetail");
@@ -1106,7 +997,7 @@
         var q = btn.getAttribute("data-rs");
         searchInput.value = q; state.query = q.toLowerCase();
         $("#searchbar").classList.add("has-text");
-        render(true);
+        render();
         document.getElementById("katalog").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
         return;
       }
@@ -1199,7 +1090,7 @@
     }
     $("#compareSheet").innerHTML =
       '<h3 id="compareTitle">Bandingkan game</h3>' +
-      '<p style="color:var(--on-surface-variant);margin:0">Yang unggul di tiap baris ditandai merah.</p>' +
+      '<p style="color:var(--on-surface-variant);margin:0">Yang unggul di tiap baris ditandai warna tema.</p>' +
       '<div class="compare-grid">' + col(a, b) + col(b, a) + '</div>' +
       '<div class="admin-actions" style="margin-top:20px"><button class="btn btn-tonal" type="button" id="compareClose">Tutup</button></div>';
     $("#compareClose").addEventListener("click", function(){ $("#compareDialog").close(); });
@@ -1212,6 +1103,64 @@
     if(e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) compareDialogEl.close();
   });
 
+  /* ---------- pengaturan tema warna ---------- */
+  var themeDialog = $("#themeDialog");
+  function syncThemeUI(){
+    if(!window.IndxTheme) return;
+    var st = window.IndxTheme.current();
+    document.querySelectorAll("#swatches .swatch[data-seed]").forEach(function(b){
+      b.setAttribute("aria-pressed", b.getAttribute("data-seed") === st.seed ? "true" : "false");
+    });
+    var custom = $("#customSwatch");
+    if(custom){
+      custom.setAttribute("data-selected", st.seed === "custom" ? "true" : "false");
+      if(st.seed === "custom" && window.IndxTheme.validHex(st.custom)){
+        $("#customColor").value = st.custom;
+      }
+    }
+    document.querySelectorAll("[data-mode-choice]").forEach(function(b){
+      b.setAttribute("aria-pressed", b.getAttribute("data-mode-choice") === st.mode ? "true" : "false");
+    });
+  }
+  function setTheme(patch){
+    if(!window.IndxTheme) return;
+    var st = window.IndxTheme.current();
+    var next = { seed: st.seed, custom: st.custom, mode: st.mode };
+    for(var k in patch) next[k] = patch[k];
+    window.IndxTheme.apply(next);
+    window.IndxTheme.save(next);
+    syncThemeUI();
+    moveNavIndicator();
+  }
+  var themeOpenBtn = $("#themeOpen");
+  if(themeOpenBtn) themeOpenBtn.addEventListener("click", function(){
+    syncThemeUI();
+    if(themeDialog && !themeDialog.open) themeDialog.showModal();
+  });
+  var themeCloseBtn = $("#themeClose");
+  if(themeCloseBtn) themeCloseBtn.addEventListener("click", function(){ themeDialog.close(); });
+  if(themeDialog) themeDialog.addEventListener("click", function(e){
+    var rect = $("#themeSheet").getBoundingClientRect();
+    if(e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom){
+      themeDialog.close();
+    }
+  });
+  document.querySelectorAll("#swatches .swatch[data-seed]").forEach(function(b){
+    b.addEventListener("click", function(){ setTheme({ seed: b.getAttribute("data-seed") }); });
+  });
+  var customColorInput = $("#customColor");
+  if(customColorInput){
+    customColorInput.addEventListener("input", function(){
+      if(window.IndxTheme && window.IndxTheme.validHex(customColorInput.value)){
+        setTheme({ seed: "custom", custom: customColorInput.value.toLowerCase() });
+      }
+    });
+  }
+  document.querySelectorAll("[data-mode-choice]").forEach(function(b){
+    b.addEventListener("click", function(){ setTheme({ mode: b.getAttribute("data-mode-choice") }); });
+  });
+  syncThemeUI();
+
   /* ---------- keyboard ---------- */
   document.addEventListener("keydown", function(e){
     var tag = (e.target && e.target.tagName) || "";
@@ -1223,7 +1172,7 @@
       return;
     }
     if(e.key === "Escape"){
-      [dialog, adminDialog, compareDialogEl].forEach(function(d){ if(d && d.open) d.close(); });
+      [dialog, adminDialog, compareDialogEl, themeDialog].forEach(function(d){ if(d && d.open) d.close(); });
       return;
     }
     var card = e.target && e.target.closest ? e.target.closest(".card") : null;
@@ -1289,10 +1238,7 @@
   }
 
 
-  document.addEventListener("visibilitychange", function(){
-    document.documentElement.classList.toggle("tab-hidden", document.hidden);
-  });
-  /* katalog bawaan langsung tampil; games.json menyusul tanpa skeleton/CLS */
+  /* katalog bawaan langsung tampil; games.json menyusul tanpa CLS */
   refreshCatalog();
   loadGamesJson();
 
