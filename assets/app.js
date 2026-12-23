@@ -235,6 +235,10 @@
         chipsEl.querySelectorAll(".chip").forEach(function(c){ c.setAttribute("aria-pressed","false"); });
         b.setAttribute("aria-pressed","true");
         render();
+        var kat = document.getElementById("katalog");
+        if(kat && kat.getBoundingClientRect().top > window.innerHeight * 0.55){
+          kat.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
+        }
       });
       chipsEl.appendChild(b);
     });
@@ -379,6 +383,8 @@
     var badge = $("#favBadge");
     badge.textContent = n;
     badge.classList.toggle("show", n > 0);
+    var navBadge = $("#favBadgeNav");
+    if(navBadge){ navBadge.textContent = n; navBadge.classList.toggle("show", n > 0); }
     $("#favToggle").setAttribute("aria-pressed", state.favOnly ? "true" : "false");
     $("#favToggle").querySelector(".ms").classList.toggle("fill", state.favOnly);
     $("#favNav").classList.toggle("active", state.favOnly);
@@ -838,7 +844,7 @@
     requestAnimationFrame(function(){
       var active = nav.querySelector(".active");
       if(!active){ ind.style.opacity = "0"; return; }
-      ind.style.transform = "translateX(" + (active.offsetLeft + (active.offsetWidth - 64) / 2) + "px)";
+      ind.style.transform = "translateX(" + (active.offsetLeft + (active.offsetWidth - ind.offsetWidth) / 2) + "px)";
       ind.style.opacity = "1";
     });
   }
@@ -849,10 +855,57 @@
   /* top app bar: permukaan naik saat halaman digeser */
   var headerEl = $("#appHeader");
   var scrollTicking = false;
+  var backTopBtn = $("#backTop");
   function onScrollFrame(){
     scrollTicking = false;
-    headerEl.classList.toggle("scrolled", (window.scrollY || 0) > 24);
+    var y = window.scrollY || 0;
+    headerEl.classList.toggle("scrolled", y > 24);
+    if(backTopBtn){
+      var showTop = y > 600;
+      if(showTop && backTopBtn.hidden){
+        backTopBtn.hidden = false;
+        requestAnimationFrame(function(){ backTopBtn.classList.add("show"); });
+      } else if(!showTop && !backTopBtn.hidden){
+        backTopBtn.classList.remove("show");
+        backTopBtn.hidden = true;
+      }
+    }
   }
+  if(backTopBtn) backTopBtn.addEventListener("click", function(){
+    window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+  });
+
+  /* bar search+chips: tandai saat menempel di bawah app bar */
+  var filterBar = $("#filterBar"), filterSentinel = $("#filterSentinel");
+  if(filterBar && filterSentinel && "IntersectionObserver" in window){
+    var appbarH = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--appbar-h"), 10) || 64;
+    new IntersectionObserver(function(entries){
+      filterBar.classList.toggle("stuck", !entries[0].isIntersecting && entries[0].boundingClientRect.top < appbarH);
+    }, { rootMargin: "-" + (appbarH + 1) + "px 0px 0px 0px" }).observe(filterSentinel);
+  }
+
+  /* tombol cari di app bar (HP): lompat ke search + fokus */
+  var searchOpenBtn = $("#searchOpen");
+  if(searchOpenBtn) searchOpenBtn.addEventListener("click", function(){
+    document.getElementById("searchbar").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
+    setTimeout(function(){ searchInput.focus(); }, reducedMotion ? 0 : 350);
+  });
+
+  /* bagikan situs (footer): Web Share, fallback salin link */
+  var shareSiteBtn = $("#shareSite");
+  if(shareSiteBtn) shareSiteBtn.addEventListener("click", function(){
+    var data = { title: "indxgams — Download Game Android",
+      text: "Katalog game Android populer. Semua tombol download menuju Google Play resmi.",
+      url: "https://hangxn.github.io/indxgams/" };
+    if(navigator.share){
+      navigator.share(data).catch(function(err){
+        if(err && err.name === "AbortError") return;
+        copyText(data.url, "Link indxgams tersalin, siap dibagikan.");
+      });
+    } else {
+      copyText(data.url, "Link indxgams tersalin, siap dibagikan.");
+    }
+  });
   window.addEventListener("scroll", function(){
     if(!scrollTicking){ scrollTicking = true; requestAnimationFrame(onScrollFrame); }
   }, { passive:true });
@@ -953,6 +1006,8 @@
       return GAMES.filter(function(g){ return g.id === id; })[0];
     }).filter(Boolean);
     sec.hidden = !games.length;
+    var rc = $("#recentCount");
+    if(rc){ rc.textContent = games.length; rc.hidden = !games.length; }
     rail.innerHTML = games.map(railCard).join("");
     bindRail(rail);
   }
@@ -1231,6 +1286,13 @@
     manifest.rel = "manifest"; manifest.href = "manifest.webmanifest";
     document.head.appendChild(manifest);
     if("serviceWorker" in navigator){
+      if(navigator.serviceWorker.controller){
+        var swUpdated = false;
+        navigator.serviceWorker.addEventListener("controllerchange", function(){
+          if(swUpdated) return; swUpdated = true;
+          toast("Versi baru indxgams tersedia.", "refresh", "Muat ulang", function(){ window.location.reload(); });
+        });
+      }
       window.addEventListener("load", function(){
         navigator.serviceWorker.register("sw.js").catch(function(){});
       });
