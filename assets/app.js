@@ -32,7 +32,7 @@
     if(state.favorites.size !== before) saveFavorites();
   }
   /* Buang id tersimpan yang tidak ada di katalog saat ini (favorit,
-     terakhir dilihat, pilihan banding). Hanya dipanggil setelah katalog
+     terakhir dilihat). Hanya dipanggil setelah katalog
      final, supaya game dari games.json tidak ikut terhapus saat loading.
      Katalog kosong juga membersihkan pencarian terakhir lama. */
   function pruneStoredGameState(){
@@ -43,7 +43,6 @@
       state.recentlyViewed = recent;
       safeSaveList(RECENT_VIEW_KEY, recent);
     }
-    state.compare.forEach(function(id){ if(!ids.has(id)) state.compare.delete(id); });
     if(!GAMES.length && state.recentSearches.length){
       state.recentSearches = [];
       safeSaveList(RECENT_SEARCH_KEY, []);
@@ -52,7 +51,7 @@
   var RECENT_SEARCH_KEY = "indxgams-recent-searches";
   var RECENT_VIEW_KEY = "indxgams-recently-viewed";
   var state = { category:"Semua", query:"", sort:"populer", favOnly:false, favorites:loadFavorites(),
-    compare:new Set(), recentSearches:safeLoadList(RECENT_SEARCH_KEY, 6, 60),
+    recentSearches:safeLoadList(RECENT_SEARCH_KEY, 6, 60),
     recentlyViewed:safeLoadList(RECENT_VIEW_KEY, 6, 120) };
   var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   /* Di GitHub Pages katalog diambil dari games.json; sebelum fetch selesai
@@ -141,6 +140,34 @@
   function validHttpsUrl(url){
     try { return new URL(String(url || "").trim()).protocol === "https:"; }
     catch(err){ return false; }
+  }
+  /* Gambar game: URL https, atau file lokal repo assets/… (hasil upload
+     cover pemilik ke folder assets/covers di GitHub). Path lain ditolak. */
+  function validImageSrc(url){
+    var u = String(url || "").trim();
+    if(validHttpsUrl(u)) return true;
+    return /^assets\/[A-Za-z0-9._\/-]+\.(webp|jpe?g|png|gif)$/i.test(u) && u.indexOf("..") === -1;
+  }
+  function parseDateMs(v){
+    if(!v) return 0;
+    var t = Date.parse(String(v).trim());
+    return isFinite(t) ? t : 0;
+  }
+  function isNewGame(g){
+    var t = parseDateMs(g.addedAt);
+    if(!t) return false;
+    var age = Date.now() - t;
+    return age >= -86400000 && age <= 14 * 86400000;
+  }
+  function downloadLabel(g){
+    return "Download" + (g.size ? " \u2022 " + g.size : "");
+  }
+  function formatDateID(v){
+    var t = parseDateMs(v);
+    if(!t) return String(v || "");
+    try {
+      return new Date(t).toLocaleDateString("id-ID", { day:"numeric", month:"long", year:"numeric" });
+    } catch(err){ return String(v); }
   }
 
   /* Cover gagal dimuat -> placeholder .plain + ikon genre */
@@ -238,8 +265,13 @@
       list.sort(function(a,b){
         return (parseFloat(String(b.rating).replace(",",".")) || 0) - (parseFloat(String(a.rating).replace(",",".")) || 0);
       });
+    } else if(state.sort === "terbaru"){
+      list.sort(function(a,b){
+        return Math.max(parseDateMs(b.addedAt), parseDateMs(b.updatedAt)) -
+               Math.max(parseDateMs(a.addedAt), parseDateMs(a.updatedAt));
+      });
     } else if(state.sort === "nama"){
-      list.sort(function(a,b){ return a.name.localeCompare(b.name); });
+      list.sort(function(a,b){ return a.name < b.name ? -1 : (a.name > b.name ? 1 : 0); });
     }
     return list;
   }
@@ -295,6 +327,7 @@
         '<div class="cover' + (hasArt(g) ? "" : " plain") + '">' +
           coverImg(g, "cover-img") +
           (hasArt(g) ? "" : '<span class="big-icon" aria-hidden="true"><span class="ms fill" aria-hidden="true">' + esc(g.icon) + "</span></span>") +
+          (isNewGame(g) ? '<span class="new-badge"><span class="ms fill" aria-hidden="true">new_releases</span>Baru ditambah</span>' : "") +
           '<span class="genre"><span class="ms" aria-hidden="true">' + esc(g.icon) + '</span>' + esc(g.genre) + "</span>" +
           '<button class="fav-btn' + (fav ? " on" : "") + '" data-fav="' + esc(g.id) + '" type="button" aria-pressed="' + fav + '" aria-label="' + (fav ? "Hapus " : "Simpan ") + esc(g.name) + (fav ? " dari" : " ke") + ' favorit">' +
             '<span class="ms' + (fav ? " fill" : "") + '" aria-hidden="true">favorite</span></button>' +
@@ -310,8 +343,7 @@
           "</div>" +
           '<p class="desc">' + esc(g.desc) + "</p>" +
           '<div class="card-foot">' +
-            '<a class="dl-btn" href="' + esc(g.url) + '" target="_blank" rel="noopener noreferrer"><span class="ms" aria-hidden="true">download</span>Download</a>' +
-            '<button class="compare-btn' + (state.compare.has(g.id) ? " on" : "") + '" data-compare="' + esc(g.id) + '" type="button" aria-pressed="' + state.compare.has(g.id) + '" aria-label="Bandingkan ' + esc(g.name) + '"><span class="ms" aria-hidden="true">compare_arrows</span></button>' +
+            '<a class="dl-btn" href="' + esc(g.url) + '" target="_blank" rel="noopener noreferrer"><span class="ms" aria-hidden="true">download</span>' + esc(downloadLabel(g)) + '</a>' +
             '<button class="detail-btn" data-detail="' + esc(g.id) + '" type="button" aria-label="Lihat detail ' + esc(g.name) + '"><span class="ms" aria-hidden="true">info</span></button>' +
           "</div>" +
         "</div>" +
@@ -323,8 +355,6 @@
   grid.addEventListener("click", function(e){
     var fav = e.target.closest("[data-fav]");
     if(fav){ toggleFav(fav.getAttribute("data-fav")); return; }
-    var cmp = e.target.closest("[data-compare]");
-    if(cmp){ toggleCompare(cmp.getAttribute("data-compare")); return; }
     var det = e.target.closest("[data-detail]");
     if(det){ openDetail(det.getAttribute("data-detail")); return; }
     if(e.target.closest("#resetFilter")) resetFilters();
@@ -461,7 +491,6 @@
     var g = GAMES.filter(function(x){ return x.id === id; })[0];
     if(!g) return;
     var fav = state.favorites.has(g.id);
-    var cmp = state.compare.has(g.id);
     var ratingNum = parseFloat(String(g.rating).replace(",",".")) || 0;
     /* stats ringkas satu baris; field kosong disembunyikan */
     var stats = [];
@@ -495,6 +524,24 @@
     function favBtn(id, cls){
       return '<button class="' + cls + ' sheet-fav-btn' + (fav ? " on" : "") + '" id="' + id + '" type="button" aria-pressed="' + fav + '" aria-label="' + (fav ? "Hapus dari" : "Simpan ke") + ' favorit"><span class="ms' + (fav ? " fill" : "") + '" aria-hidden="true">favorite</span></button>';
     }
+    var shots = Array.isArray(g.screenshots) ? g.screenshots : [];
+    var galleryHTML = shots.length
+      ? '<h4 class="sheet-subhead">Screenshot</h4><div class="shot-row">' + shots.map(function(src, i){
+          return '<button class="shot-btn" type="button" data-shot="' + i + '" aria-label="Lihat screenshot ' + (i+1) + ' ' + esc(g.name) + '"><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" /></button>';
+        }).join("") + "</div>"
+      : "";
+    var infoRows = [];
+    if(g.version) infoRows.push(["update", "Versi", g.version]);
+    if(g.updatedAt) infoRows.push(["calendar_month", "Update terakhir", formatDateID(g.updatedAt)]);
+    infoRows.push(["verified", "Developer", g.dev]);
+    infoRows.push(["category", "Kategori", g.genre]);
+    if(g.size) infoRows.push(["storage", "Ukuran", g.size]);
+    if(g.mode && g.mode !== "Android") infoRows.push(["groups", "Mode", g.mode]);
+    if(g.android) infoRows.push(["phone_android", "Syarat Android", g.android]);
+    if(g.ram) infoRows.push(["memory", "RAM minimum", g.ram]);
+    var infoHTML = '<h4 class="sheet-subhead">Info game</h4><dl class="info-table">' + infoRows.map(function(r){
+      return '<div class="info-row"><dt><span class="ms" aria-hidden="true">' + r[0] + '</span>' + r[1] + '</dt><dd>' + esc(r[2]) + '</dd></div>';
+    }).join("") + "</dl>";
     sheet.setAttribute("data-game", g.id);
     sheet.innerHTML =
       '<div class="sheet-cover' + (hasArt(g) ? "" : " plain") + '">' +
@@ -507,21 +554,19 @@
       '<div class="sheet-body">' +
         '<h3 id="sheetTitle">' + esc(g.name) + "</h3>" +
         '<div class="dev"><span class="ms fill" aria-hidden="true">verified</span>' + esc(g.dev) + " \u2022 " + esc(g.genre) + "</div>" +
-        statsHTML + ratingHTML + descHTML + tagsHTML +
+        statsHTML + ratingHTML + descHTML + tagsHTML + galleryHTML + infoHTML +
         similarHTML(g) +
         '<p class="sheet-note"><span class="ms fill" aria-hidden="true">shield</span>Link resmi Google Play</p>' +
       "</div>" +
       '<div class="sheet-bar">' +
-        '<a class="dl-btn" href="' + esc(g.url) + '" target="_blank" rel="noopener noreferrer"><span class="ms" aria-hidden="true">download</span>Download</a>' +
+        '<a class="dl-btn" href="' + esc(g.url) + '" target="_blank" rel="noopener noreferrer"><span class="ms" aria-hidden="true">download</span>' + esc(downloadLabel(g)) + '</a>' +
         favBtn("sheetFavBar", "bar-btn") +
         '<button class="bar-btn" id="sheetShare" type="button" aria-label="Bagikan ' + esc(g.name) + '"><span class="ms" aria-hidden="true">share</span></button>' +
-        '<button class="bar-btn' + (cmp ? " on" : "") + '" id="sheetCompare" type="button" aria-pressed="' + cmp + '" aria-label="' + (cmp ? "Dipilih untuk dibandingkan" : "Bandingkan " + esc(g.name)) + '"><span class="ms" aria-hidden="true">compare_arrows</span></button>' +
       "</div>";
     $("#sheetClose").addEventListener("click", function(){ dialog.close(); });
     $("#sheetFav").addEventListener("click", function(){ toggleFav(g.id); });
     $("#sheetFavBar").addEventListener("click", function(){ toggleFav(g.id); });
     $("#sheetShare").addEventListener("click", function(){ shareGame(g); });
-    $("#sheetCompare").addEventListener("click", function(){ toggleCompare(g.id); });
     var more = $("#descMore");
     if(more) more.addEventListener("click", function(){
       var d = $("#sheetDesc");
@@ -533,6 +578,12 @@
     if(!keepOpen && !dialog.open) dialog.showModal();
   }
   sheet.addEventListener("click", function(e){
+    var shot = e.target.closest("[data-shot]");
+    if(shot){
+      var cur = GAMES.filter(function(x){ return x.id === sheet.getAttribute("data-game"); })[0];
+      if(cur) openLightbox(cur, parseInt(shot.getAttribute("data-shot"), 10) || 0);
+      return;
+    }
     var btn = e.target.closest("[data-similar]");
     if(btn){ openDetail(btn.getAttribute("data-similar"), true); sheet.scrollTop = 0; }
   });
@@ -542,6 +593,46 @@
       dialog.close();
     }
   });
+
+  /* ---------- lightbox screenshot: geser / panah / Esc ---------- */
+  var lightbox = $("#lightbox");
+  var lbShots = [], lbIndex = 0, lbTouchX = null;
+  function syncLightbox(){
+    if(!lbShots.length) return;
+    lbIndex = ((lbIndex % lbShots.length) + lbShots.length) % lbShots.length;
+    $("#lightboxImg").src = lbShots[lbIndex];
+    $("#lightboxCount").textContent = (lbIndex + 1) + " / " + lbShots.length;
+    $("#lightboxPrev").disabled = lbShots.length < 2;
+    $("#lightboxNext").disabled = lbShots.length < 2;
+  }
+  function openLightbox(g, idx){
+    lbShots = Array.isArray(g.screenshots) ? g.screenshots.slice() : [];
+    if(!lbShots.length || !lightbox) return;
+    lbIndex = idx || 0;
+    $("#lightboxImg").alt = "Screenshot " + g.name;
+    syncLightbox();
+    if(!lightbox.open) lightbox.showModal();
+  }
+  if(lightbox){
+    $("#lightboxClose").addEventListener("click", function(){ lightbox.close(); });
+    $("#lightboxPrev").addEventListener("click", function(){ lbIndex--; syncLightbox(); });
+    $("#lightboxNext").addEventListener("click", function(){ lbIndex++; syncLightbox(); });
+    lightbox.addEventListener("click", function(e){
+      var rect = $("#lightboxBody").getBoundingClientRect();
+      if(e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) lightbox.close();
+    });
+    lightbox.addEventListener("touchstart", function(e){
+      lbTouchX = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : null;
+    }, { passive:true });
+    lightbox.addEventListener("touchend", function(e){
+      if(lbTouchX === null || !e.changedTouches || !e.changedTouches[0]) return;
+      var dx = e.changedTouches[0].clientX - lbTouchX;
+      lbTouchX = null;
+      if(Math.abs(dx) < 42) return;
+      lbIndex += dx < 0 ? 1 : -1;
+      syncLightbox();
+    }, { passive:true });
+  }
 
   /* ---------- panel privasi: gerbang sandi + admin (pemilik saja) ----------
      Sandi tidak pernah ditulis di kode — hanya hash SHA-256-nya.
@@ -714,6 +805,89 @@
     m.classList.toggle("err", !!isErr);
     m.classList.add("show");
   }
+  /* ---------- upload cover: resize + kompres di browser ---------- */
+  var admCoverBlob = null, admCoverExt = "webp", admCoverPreviewUrl = "";
+  function admCoverFileName(){
+    var slug = slugify($("#admName").value.trim() || "cover-game");
+    return slug + "." + admCoverExt;
+  }
+  function syncAdmCoverUI(){
+    var has = !!admCoverBlob;
+    $("#admCoverDownload").disabled = !has;
+    $("#admCoverClear").hidden = !has;
+    $("#admCoverEmpty").hidden = has;
+    $("#admCoverPreview").hidden = !has;
+    $("#admCoverInfo").hidden = !has;
+    if(has) $("#admCoverDownload").innerHTML = '<span class="ms" aria-hidden="true">download</span>Unduh ' + esc(admCoverFileName());
+  }
+  function clearAdmCover(){
+    admCoverBlob = null;
+    if(admCoverPreviewUrl){ URL.revokeObjectURL(admCoverPreviewUrl); admCoverPreviewUrl = ""; }
+    $("#admCoverFile").value = "";
+    $("#admCoverPreview").removeAttribute("src");
+    syncAdmCoverUI();
+  }
+  $("#admCoverClear").addEventListener("click", clearAdmCover);
+  $("#admName").addEventListener("input", syncAdmCoverUI);
+  $("#admCoverDownload").addEventListener("click", function(){
+    if(!admCoverBlob) return;
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(admCoverBlob);
+    a.download = admCoverFileName();
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+    adminMsg("Gambar " + admCoverFileName() + " diunduh. Upload file itu ke folder assets/covers di GitHub, lalu tempel snippet-nya ke games.json.", false);
+  });
+  $("#admCoverFile").addEventListener("change", function(e){
+    var file = e.target.files && e.target.files[0];
+    if(!file) return;
+    if(!/^image\//.test(file.type || "")){
+      adminMsg("File itu bukan gambar. Pilih file gambar (JPG, PNG, atau WebP).", true);
+      e.target.value = ""; return;
+    }
+    if(file.size > 10 * 1024 * 1024){
+      adminMsg("Gambar terlalu besar (maks. 10 MB). Pilih gambar yang lebih kecil.", true);
+      e.target.value = ""; return;
+    }
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){
+      var scale = Math.min(1, 1280 / img.naturalWidth);
+      var w = Math.max(1, Math.round(img.naturalWidth * scale));
+      var hgt = Math.max(1, Math.round(img.naturalHeight * scale));
+      var canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = hgt;
+      canvas.getContext("2d").drawImage(img, 0, 0, w, hgt);
+      URL.revokeObjectURL(url);
+      function done(blob, ext){
+        if(!blob){ adminMsg("Gagal mengolah gambar di browser ini. Coba gambar lain.", true); return; }
+        admCoverBlob = blob; admCoverExt = ext;
+        if(admCoverPreviewUrl) URL.revokeObjectURL(admCoverPreviewUrl);
+        admCoverPreviewUrl = URL.createObjectURL(blob);
+        $("#admCoverPreview").src = admCoverPreviewUrl;
+        $("#admCoverInfo").textContent = "Siap: " + img.naturalWidth + "\u00d7" + img.naturalHeight +
+          " \u2192 " + w + "\u00d7" + hgt + "px, " + Math.max(1, Math.round(blob.size / 1024)) + " KB (" + ext.toUpperCase() + ").";
+        syncAdmCoverUI();
+        adminMsg("Cover teroptimasi. Ketuk tombol unduh, upload filenya ke assets/covers di GitHub.", false);
+      }
+      if(canvas.toBlob){
+        canvas.toBlob(function(blob){
+          if(blob && blob.type === "image/webp") done(blob, "webp");
+          else canvas.toBlob(function(jpg){ done(jpg, "jpg"); }, "image/jpeg", 0.85);
+        }, "image/webp", 0.82);
+      } else {
+        adminMsg("Browser ini tidak mendukung pengolahan gambar.", true);
+      }
+    };
+    img.onerror = function(){
+      URL.revokeObjectURL(url);
+      adminMsg("Gambar tidak bisa dibaca. Coba file gambar lain.", true);
+      e.target.value = "";
+    };
+    img.src = url;
+  });
   $("#adminForm").addEventListener("submit", function(e){
     e.preventDefault();
     var name = $("#admName").value.trim();
@@ -730,9 +904,34 @@
     if(downloads) obj.downloads = downloads;
     if(size) obj.size = size;
     if(desc) obj.description = desc;
+    if(admCoverBlob){
+      obj.cover = "assets/covers/" + admCoverFileName();
+    } else {
+      var coverUrl = $("#admCoverUrl").value.trim();
+      if(coverUrl){
+        if(!validImageSrc(coverUrl)){ adminMsg("URL cover harus https:// atau path assets/covers/nama-file.webp.", true); $("#admCoverUrl").focus(); return; }
+        obj.cover = coverUrl;
+      }
+    }
+    var shotsRaw = $("#admShots").value.split(/[\n,]+/).map(function(x){ return x.trim(); }).filter(Boolean);
+    if(shotsRaw.length > 4){ adminMsg("Screenshot maks. 4 URL.", true); $("#admShots").focus(); return; }
+    for(var si = 0; si < shotsRaw.length; si++){
+      if(!validImageSrc(shotsRaw[si])){ adminMsg("URL screenshot harus https:// atau path assets/… yang valid.", true); $("#admShots").focus(); return; }
+    }
+    if(shotsRaw.length) obj.screenshots = shotsRaw;
+    var version = $("#admVersion").value.trim();
+    var updated = $("#admUpdated").value.trim();
+    var android = $("#admAndroid").value.trim();
+    var ram = $("#admRam").value.trim();
+    if(version) obj.version = version;
+    if(updated) obj.updatedAt = updated;
+    if(android) obj.android = android;
+    if(ram) obj.ram = ram;
+    var today = new Date();
+    obj.addedAt = today.getFullYear() + "-" + ("0" + (today.getMonth() + 1)).slice(-2) + "-" + ("0" + today.getDate()).slice(-2);
     obj.downloadUrl = url;
     $("#admOut").value = JSON.stringify(obj, null, 2) + ",";
-    adminMsg("Snippet siap. Salin, lalu tempel ke games.json di GitHub dan commit.", false);
+    adminMsg(admCoverBlob ? "Snippet siap. Jangan lupa: unduh gambar cover-nya, upload ke assets/covers di GitHub, lalu tempel snippet ke games.json dan commit." : "Snippet siap. Salin, lalu tempel ke games.json di GitHub dan commit.", false);
   });
   $("#admCopy").addEventListener("click", function(){
     var out = $("#admOut");
@@ -750,8 +949,9 @@
   /* ---------- katalog dari games.json (diubah pemilik via GitHub) ----------
      Format: array objek. Wajib: name, downloadUrl.
      Opsional: category, developer, rating, downloads, size, mode,
-     description, cover (URL gambar https), icon (nama Material Symbol),
-     tags (array).
+     description, cover (URL https atau assets/covers/…), screenshots
+     (array URL https / assets/…), version, updatedAt, addedAt, android,
+     ram, icon (nama Material Symbol), tags (array).
      games.json adalah SATU-SATUNYA sumber katalog — tidak ada game bawaan.
      Entri dengan id/slug/nama yang sama didedupe (entri terakhir menang).
      Jika games.json kosong/tidak bisa dimuat, katalog tampil kosong
@@ -780,7 +980,14 @@
       downloads: raw.downloads != null && String(raw.downloads).trim() ? String(raw.downloads).trim() : "\u2014",
       size: raw.size != null ? String(raw.size).trim() : "",
       mode: String(raw.mode || "Android").trim() || "Android",
-      cover: validHttpsUrl(raw.cover) ? String(raw.cover).trim() : "",
+      cover: validImageSrc(raw.cover) ? String(raw.cover).trim() : "",
+      screenshots: Array.isArray(raw.screenshots)
+        ? raw.screenshots.map(function(x){ return String(x).trim(); }).filter(validImageSrc).slice(0, 8) : [],
+      version: raw.version != null ? String(raw.version).trim() : "",
+      updatedAt: raw.updatedAt != null ? String(raw.updatedAt).trim() : "",
+      addedAt: raw.addedAt != null ? String(raw.addedAt).trim() : "",
+      android: raw.android != null ? String(raw.android).trim() : "",
+      ram: raw.ram != null ? String(raw.ram).trim() : "",
       desc: String(raw.description || raw.desc || "").trim(),
       tags: Array.isArray(raw.tags) ? raw.tags.map(String) : [genre],
       url: url
@@ -794,7 +1001,6 @@
     buildTrending();
     buildRecent();
     renderRecentSearches();
-    syncCompareUI();
     $("#heroCount").textContent = catalogLoaded ? GAMES.length + " game" : "Memuat game\u2026";
     var hint = $("#adminCatalogHint");
     if(hint){
@@ -1017,7 +1223,7 @@
           '<span class="hero-chip"><span class="ms fill" aria-hidden="true">today</span>Pilihan hari ini • ' + esc(g.genre) + '</span>' +
           '<h3>' + esc(g.name) + '</h3><p>' + esc(g.desc) + '</p>' +
           '<div class="spot-actions">' +
-            '<a class="btn btn-filled" href="' + esc(g.url) + '" target="_blank" rel="noopener noreferrer"><span class="ms" aria-hidden="true">download</span>Download</a>' +
+            '<a class="btn btn-filled" href="' + esc(g.url) + '" target="_blank" rel="noopener noreferrer"><span class="ms" aria-hidden="true">download</span>' + esc(downloadLabel(g)) + '</a>' +
             '<button class="btn btn-tonal" type="button" id="spotDetail"><span class="ms" aria-hidden="true">info</span>Lihat detail</button>' +
           '</div>' +
         '</div></article>';
@@ -1113,91 +1319,6 @@
     if(e.key === "Enter"){ e.preventDefault(); saveRecentSearch(searchInput.value); }
   });
 
-  /* ---------- mode banding (maks 2 game) ---------- */
-  function toggleCompare(id){
-    var g = GAMES.filter(function(x){ return x.id === id; })[0];
-    if(state.compare.has(id)){
-      state.compare.delete(id);
-      if(g) toast(g.name + " dikeluarkan dari perbandingan.", "compare_arrows");
-    } else {
-      if(state.compare.size >= 2){
-        toast("Maksimal 2 game. Keluarkan satu dulu ya.", "info");
-        return;
-      }
-      state.compare.add(id);
-      if(g) toast(state.compare.size === 2 ? "Dua game siap dibandingkan." : g.name + " dipilih. Pilih satu game lagi.", "compare_arrows");
-    }
-    syncCompareUI(); syncCompareButtons();
-  }
-  function syncCompareButtons(){
-    document.querySelectorAll("[data-compare]").forEach(function(btn){
-      var on = state.compare.has(btn.getAttribute("data-compare"));
-      btn.classList.toggle("on", on);
-      btn.setAttribute("aria-pressed", on ? "true" : "false");
-    });
-    var sc = $("#sheetCompare");
-    if(sc && dialog.open){
-      var cur = sheet.getAttribute("data-game");
-      var on2 = cur && state.compare.has(cur);
-      sc.setAttribute("aria-pressed", on2 ? "true" : "false");
-      sc.classList.toggle("on", !!on2);
-      sc.setAttribute("aria-label", on2 ? "Dipilih untuk dibandingkan" : "Bandingkan game ini");
-    }
-  }
-  function syncCompareUI(){
-    var tray = $("#compareTray"); if(!tray) return;
-    var games = Array.from(state.compare).map(function(id){
-      return GAMES.filter(function(g){ return g.id === id; })[0];
-    }).filter(Boolean);
-    tray.hidden = !games.length;
-    $("#compareLabel").textContent = games.length === 2 ? "Siap dibandingkan" : "Pilih 1 game lagi";
-    $("#compareNames").textContent = games.map(function(g){ return g.name; }).join("  vs  ");
-    $("#compareGo").disabled = games.length !== 2;
-  }
-  var compareClearBtn = $("#compareClear");
-  if(compareClearBtn) compareClearBtn.addEventListener("click", function(){
-    state.compare.clear(); syncCompareUI(); syncCompareButtons();
-    toast("Pilihan banding dibersihkan.", "close");
-  });
-  var compareGoBtn = $("#compareGo");
-  if(compareGoBtn) compareGoBtn.addEventListener("click", function(){
-    var games = Array.from(state.compare).map(function(id){
-      return GAMES.filter(function(g){ return g.id === id; })[0];
-    }).filter(Boolean);
-    if(games.length !== 2) return;
-    var a = games[0], b = games[1];
-    function num(v){ return parseFloat(String(v).replace(",", ".")) || 0; }
-    function col(g, other){
-      function row(label, val, win){
-        return '<div class="cmp-row"><span>' + label + '</span><b' + (win ? ' class="win"' : '') + '>' + esc(val) + '</b></div>';
-      }
-      return '<div class="compare-col">' +
-        '<div class="cc-cover' + (hasArt(g) ? "" : " plain") + '">' + coverImg(g, "cover-img") + '</div>' +
-        '<div class="cc-body"><h4>' + esc(g.name) + '</h4>' +
-        row("Rating", g.rating, num(g.rating) > num(other.rating)) +
-        row("Unduhan", g.downloads, parseDownloads(g.downloads) > parseDownloads(other.downloads)) +
-        row("Ukuran", g.size || "—", parseSize(g.size) < parseSize(other.size)) +
-        row("Kategori", g.genre, false) +
-        row("Mode", g.mode, false) +
-        row("Developer", g.dev, false) +
-        '<a class="dl-btn cmp-dl" href="' + esc(g.url) + '" target="_blank" rel="noopener noreferrer"><span class="ms" aria-hidden="true">download</span>Download</a>' +
-        '</div></div>';
-    }
-    $("#compareSheet").innerHTML =
-      '<h3 id="compareTitle">Bandingkan game</h3>' +
-      '<p class="compare-sub">Yang unggul di tiap baris ditandai warna tema.</p>' +
-      '<div class="compare-grid">' + col(a, b) + col(b, a) + '</div>' +
-      '<div class="admin-actions compare-actions"><button class="btn btn-tonal" type="button" id="compareClose">Tutup</button></div>';
-    $("#compareClose").addEventListener("click", function(){ $("#compareDialog").close(); });
-    var cd = $("#compareDialog");
-    if(!cd.open) cd.showModal();
-  });
-  var compareDialogEl = $("#compareDialog");
-  if(compareDialogEl) compareDialogEl.addEventListener("click", function(e){
-    var rect = $("#compareSheet").getBoundingClientRect();
-    if(e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) compareDialogEl.close();
-  });
-
   /* ---------- pengaturan tema warna ---------- */
   var themeDialog = $("#themeDialog");
   function syncThemeUI(){
@@ -1266,8 +1387,14 @@
       document.getElementById("searchbar").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
       return;
     }
+    if(lightbox && lightbox.open && (e.key === "ArrowRight" || e.key === "ArrowLeft")){
+      e.preventDefault();
+      lbIndex += e.key === "ArrowRight" ? 1 : -1;
+      syncLightbox();
+      return;
+    }
     if(e.key === "Escape"){
-      [dialog, adminDialog, compareDialogEl, themeDialog].forEach(function(d){ if(d && d.open) d.close(); });
+      [lightbox, dialog, adminDialog, themeDialog].forEach(function(d){ if(d && d.open) d.close(); });
       return;
     }
     var card = e.target && e.target.closest ? e.target.closest(".card") : null;
@@ -1278,7 +1405,7 @@
       var next = cards[i + dir];
       if(next){
         e.preventDefault();
-        var sel = e.target.closest("[data-fav]") ? "[data-fav]" : e.target.closest("[data-compare]") ? "[data-compare]" : "[data-detail]";
+        var sel = e.target.closest("[data-fav]") ? "[data-fav]" : "[data-detail]";
         var t = next.querySelector(sel) || next.querySelector("[data-detail]");
         if(t) t.focus();
       }
