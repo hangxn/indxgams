@@ -130,12 +130,10 @@
   function safeSaveList(key, arr){
     try { localStorage.setItem(key, JSON.stringify(arr)); } catch(err){}
   }
-  /* Link download hanya boleh Google Play resmi. */
-  function validPlayUrl(url){
-    try {
-      var u = new URL(String(url || "").trim());
-      return u.protocol === "https:" && u.hostname === "play.google.com";
-    } catch(err){ return false; }
+  /* Sumber download bebas dari host mana pun, wajib https. */
+  function hostOf(url){
+    try { return new URL(String(url || "").trim()).hostname.replace(/^www\./, ""); }
+    catch(err){ return ""; }
   }
   function validHttpsUrl(url){
     try { return new URL(String(url || "").trim()).protocol === "https:"; }
@@ -160,7 +158,23 @@
     return age >= -86400000 && age <= 14 * 86400000;
   }
   function downloadLabel(g){
+    if(g.sources && g.sources.length > 1) return "Download \u2022 " + g.sources.length + " sumber";
     return "Download" + (g.size ? " \u2022 " + g.size : "");
+  }
+  /* Tombol Download utama: 1 sumber langsung dibuka, >1 sumber
+     membuka detail dan menggulir ke bagian Download. */
+  function primaryDownloadHTML(g, cls, inSheet){
+    var inner = '<span class="ms" aria-hidden="true">download</span>' + esc(downloadLabel(g));
+    if(g.sources && g.sources.length > 1){
+      return '<button class="' + cls + '" type="button" data-dl-open="' + esc(g.id) + '"' +
+        (inSheet ? ' data-dl-insheet="1"' : "") +
+        ' aria-label="Lihat ' + g.sources.length + ' sumber download ' + esc(g.name) + '">' + inner + "</button>";
+    }
+    return '<a class="' + cls + '" href="' + esc(g.url) + '" target="_blank" rel="noopener noreferrer">' + inner + "</a>";
+  }
+  function sourceBadgeHTML(official){
+    return '<span class="source-badge ' + (official ? "official" : "unofficial") + '">' +
+      (official ? "Resmi" : "Tidak resmi") + "</span>";
   }
   function formatDateID(v){
     var t = parseDateMs(v);
@@ -249,7 +263,7 @@
       if(state.favOnly && !state.favorites.has(g.id)) return false;
       if(state.category !== "Semua" && g.genre !== state.category) return false;
       if(state.query){
-        var hay = g.name + " " + g.dev + " " + g.genre + " " + g.tags.join(" ");
+        var hay = g.name + " " + g.dev + " " + g.genre + " " + g.tags.join(" ") + " " + (g.sources || []).map(function(s){ return s.label; }).join(" ");
         g._score = fuzzyScore(hay, state.query);
         if(g._score < 0) return false;
       }
@@ -343,7 +357,7 @@
           "</div>" +
           '<p class="desc">' + esc(g.desc) + "</p>" +
           '<div class="card-foot">' +
-            '<a class="dl-btn" href="' + esc(g.url) + '" target="_blank" rel="noopener noreferrer"><span class="ms" aria-hidden="true">download</span>' + esc(downloadLabel(g)) + '</a>' +
+            primaryDownloadHTML(g, "dl-btn") +
             '<button class="detail-btn" data-detail="' + esc(g.id) + '" type="button" aria-label="Lihat detail ' + esc(g.name) + '"><span class="ms" aria-hidden="true">info</span></button>' +
           "</div>" +
         "</div>" +
@@ -355,6 +369,8 @@
   grid.addEventListener("click", function(e){
     var fav = e.target.closest("[data-fav]");
     if(fav){ toggleFav(fav.getAttribute("data-fav")); return; }
+    var dl = e.target.closest("[data-dl-open]");
+    if(dl){ openDetail(dl.getAttribute("data-dl-open"), false, true); return; }
     var det = e.target.closest("[data-detail]");
     if(det){ openDetail(det.getAttribute("data-detail")); return; }
     if(e.target.closest("#resetFilter")) resetFilters();
@@ -423,7 +439,7 @@
     }
     $("#catalogSub").textContent = state.favOnly
       ? "Game yang kamu simpan dengan ikon hati."
-      : "Game pilihan, siap di-download dari Google Play.";
+      : "Game pilihan, siap di-download.";
     moveNavIndicator();
   }
   function showFavorites(){
@@ -603,7 +619,7 @@
       renderCommentsError(g);
     });
   }
-  function openDetail(id, keepOpen){
+  function openDetail(id, keepOpen, scrollDownloads){
     var g = GAMES.filter(function(x){ return x.id === id; })[0];
     if(!g) return;
     var fav = state.favorites.has(g.id);
@@ -646,15 +662,35 @@
           return '<button class="shot-btn" type="button" data-shot="' + i + '" aria-label="Lihat screenshot ' + (i+1) + ' ' + esc(g.name) + '"><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" /></button>';
         }).join("") + "</div>"
       : "";
+    var versionLabel = g.version ? (/^v/i.test(g.version) ? g.version : "v" + g.version) : "";
+    var versionHeadHTML = versionLabel
+      ? '<div class="version-head"><b>' + esc(versionLabel) + "</b>" + sourceBadgeHTML(g.hasOfficial) + "</div>"
+      : "";
+    var downloadHTML = '<section class="download-sec" id="downloadSection" aria-label="Sumber download ' + esc(g.name) + '">' +
+      '<h4 class="sheet-subhead" id="downloadHead" tabindex="-1">Download</h4>' +
+      '<div class="source-list">' + g.sources.map(function(s){
+        var size = s.size || (g.sources.length === 1 ? g.size : "");
+        return '<a class="source-card" href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer" aria-label="Download ' + esc(g.name) + ' dari ' + esc(s.label) + (size ? ", " + esc(size) : "") + '">' +
+          '<span class="source-main"><b>' + esc(s.label) + "</b>" +
+          '<span class="source-note">' + esc(s.note || ("Dibuka di " + s.label)) + "</span>" +
+          '<span class="source-chips"><span class="source-chip">' + esc(s.label) + "</span>" +
+          sourceBadgeHTML(s.official) +
+          (size ? '<span class="source-chip">' + esc(size) + "</span>" : "") +
+          "</span></span>" +
+          '<span class="source-dl" aria-hidden="true"><span class="ms">download</span></span></a>';
+      }).join("") + "</div></section>";
+    var sourceNames = [];
+    g.sources.forEach(function(s){ if(sourceNames.indexOf(s.label) === -1) sourceNames.push(s.label); });
     var infoRows = [];
-    if(g.version) infoRows.push(["update", "Versi", g.version]);
-    if(g.updatedAt) infoRows.push(["calendar_month", "Update terakhir", formatDateID(g.updatedAt)]);
-    infoRows.push(["verified", "Developer", g.dev]);
+    if(versionLabel) infoRows.push(["update", "Versi", versionLabel]);
+    infoRows.push(["account_circle", "Pengembang", g.dev]);
     infoRows.push(["category", "Kategori", g.genre]);
+    if(sourceNames.length) infoRows.push(["link", "Sumber", sourceNames.join(", ")]);
     if(g.size) infoRows.push(["storage", "Ukuran", g.size]);
     if(g.mode && g.mode !== "Android") infoRows.push(["groups", "Mode", g.mode]);
-    if(g.android) infoRows.push(["phone_android", "Syarat Android", g.android]);
+    if(g.android) infoRows.push(["phone_android", "Persyaratan", g.android]);
     if(g.ram) infoRows.push(["memory", "RAM minimum", g.ram]);
+    if(g.updatedAt) infoRows.push(["calendar_month", "Diperbarui", formatDateID(g.updatedAt)]);
     var infoHTML = '<h4 class="sheet-subhead">Info game</h4><dl class="info-table">' + infoRows.map(function(r){
       return '<div class="info-row"><dt><span class="ms" aria-hidden="true">' + r[0] + '</span>' + r[1] + '</dt><dd>' + esc(r[2]) + '</dd></div>';
     }).join("") + "</dl>";
@@ -670,12 +706,12 @@
       '<div class="sheet-body">' +
         '<h3 id="sheetTitle">' + esc(g.name) + "</h3>" +
         '<div class="dev"><span class="ms fill" aria-hidden="true">verified</span>' + esc(g.dev) + " \u2022 " + esc(g.genre) + "</div>" +
-        statsHTML + ratingHTML + descHTML + tagsHTML + galleryHTML + infoHTML +
+        versionHeadHTML +
+        statsHTML + ratingHTML + descHTML + tagsHTML + galleryHTML + downloadHTML + infoHTML +
         similarHTML(g) + commentsHTML(g) +
-        '<p class="sheet-note"><span class="ms fill" aria-hidden="true">shield</span>Link resmi Google Play</p>' +
       "</div>" +
       '<div class="sheet-bar">' +
-        '<a class="dl-btn" href="' + esc(g.url) + '" target="_blank" rel="noopener noreferrer"><span class="ms" aria-hidden="true">download</span>' + esc(downloadLabel(g)) + '</a>' +
+        primaryDownloadHTML(g, "dl-btn", true) +
         favBtn("sheetFavBar", "bar-btn") +
         '<button class="bar-btn" id="sheetShare" type="button" aria-label="Bagikan ' + esc(g.name) + '"><span class="ms" aria-hidden="true">share</span></button>' +
       "</div>";
@@ -695,8 +731,18 @@
     });
     if(!keepOpen) recordViewed(g.id);
     if(!keepOpen && !dialog.open) dialog.showModal();
+    if(scrollDownloads) scrollSheetToDownloads();
+  }
+  function scrollSheetToDownloads(){
+    var sec = $("#downloadSection");
+    if(!sec) return;
+    var top = sec.getBoundingClientRect().top - sheet.getBoundingClientRect().top + sheet.scrollTop - 10;
+    sheet.scrollTo({ top: Math.max(0, top), behavior: reducedMotion ? "auto" : "smooth" });
+    var head = $("#downloadHead");
+    if(head) setTimeout(function(){ head.focus({ preventScroll:true }); }, reducedMotion ? 0 : 380);
   }
   sheet.addEventListener("click", function(e){
+    if(e.target.closest("[data-dl-insheet]")){ scrollSheetToDownloads(); return; }
     if(e.target.closest("[data-comment-retry]")){
       var curRetry = GAMES.filter(function(x){ return x.id === sheet.getAttribute("data-game"); })[0];
       if(curRetry) loadComments(curRetry, true);
@@ -1013,20 +1059,57 @@
     };
     img.src = url;
   });
+  /* Sumber download admin: satu per baris
+     Label | URL | Ukuran | Catatan | resmi/tidak (3 terakhir opsional).
+     Baris URL saja juga diterima; label diambil dari host-nya. */
+  function parseAdminSources(text){
+    var lines = String(text || "").split(/\n/).map(function(x){ return x.trim(); }).filter(Boolean);
+    if(!lines.length) return { error:"Isi minimal satu sumber download." };
+    if(lines.length > 8) return { error:"Sumber download maks. 8 baris." };
+    var sources = [];
+    for(var i = 0; i < lines.length; i++){
+      var parts = lines[i].split("|").map(function(x){ return x.trim(); });
+      var label, url, size, note, flag;
+      if(parts.length === 1 && validHttpsUrl(parts[0])){
+        url = parts[0]; label = hostOf(url); size = ""; note = ""; flag = "";
+      } else {
+        label = parts[0] || ""; url = parts[1] || ""; size = parts[2] || "";
+        note = parts[3] || ""; flag = (parts[4] || "").toLowerCase();
+      }
+      if(!label) return { error:"Baris " + (i + 1) + ": label sumber wajib diisi (contoh: PixelDrain)." };
+      if(!validHttpsUrl(url)) return { error:"Baris " + (i + 1) + ": URL wajib https:// yang valid." };
+      if(flag && flag !== "resmi" && flag !== "tidak")
+        return { error:"Baris " + (i + 1) + ": kolom terakhir isi \u201cresmi\u201d atau \u201ctidak\u201d." };
+      var src = { label:label.slice(0, 60), url:url };
+      if(size) src.size = size.slice(0, 30);
+      if(note) src.note = note.slice(0, 120);
+      src.official = flag === "resmi";
+      sources.push(src);
+    }
+    return { sources:sources };
+  }
   $("#adminForm").addEventListener("submit", function(e){
     e.preventDefault();
     var name = $("#admName").value.trim();
-    var url = $("#admUrl").value.trim();
-    $("#admName").removeAttribute("aria-invalid"); $("#admUrl").removeAttribute("aria-invalid");
+    $("#admName").removeAttribute("aria-invalid");
+    $("#admDownloadsList").removeAttribute("aria-invalid");
     if(!name){ adminMsg("Nama game wajib diisi.", true); $("#admName").setAttribute("aria-invalid","true"); $("#admName").focus(); return; }
-    if(!validPlayUrl(url)){ adminMsg("Link download wajib link Google Play resmi (https://play.google.com/…). Link lain ditolak.", true); $("#admUrl").setAttribute("aria-invalid","true"); $("#admUrl").focus(); return; }
+    var parsed = parseAdminSources($("#admDownloadsList").value);
+    if(parsed.error){
+      adminMsg(parsed.error, true);
+      $("#admDownloadsList").setAttribute("aria-invalid","true");
+      $("#admDownloadsList").focus();
+      return;
+    }
     var obj = { name:name, category:$("#admCategory").value };
+    var developer = $("#admDeveloper").value.trim();
+    if(developer) obj.developer = developer;
     var rating = $("#admRating").value.trim();
     var downloads = $("#admDownloads").value.trim();
     var size = $("#admSize").value.trim();
     var desc = $("#admDesc").value.trim();
     if(rating) obj.rating = rating;
-    if(downloads) obj.downloads = downloads;
+    if(downloads) obj.downloadCount = downloads;
     if(size) obj.size = size;
     if(desc) obj.description = desc;
     if(admCoverBlob){
@@ -1041,7 +1124,7 @@
     var shotsRaw = $("#admShots").value.split(/[\n,]+/).map(function(x){ return x.trim(); }).filter(Boolean);
     if(shotsRaw.length > 4){ adminMsg("Screenshot maks. 4 URL.", true); $("#admShots").focus(); return; }
     for(var si = 0; si < shotsRaw.length; si++){
-      if(!validImageSrc(shotsRaw[si])){ adminMsg("URL screenshot harus https:// atau path assets/… yang valid.", true); $("#admShots").focus(); return; }
+      if(!validImageSrc(shotsRaw[si])){ adminMsg("URL screenshot harus https:// atau path assets/\u2026 yang valid.", true); $("#admShots").focus(); return; }
     }
     if(shotsRaw.length) obj.screenshots = shotsRaw;
     var version = $("#admVersion").value.trim();
@@ -1054,7 +1137,7 @@
     if(ram) obj.ram = ram;
     var today = new Date();
     obj.addedAt = today.getFullYear() + "-" + ("0" + (today.getMonth() + 1)).slice(-2) + "-" + ("0" + today.getDate()).slice(-2);
-    obj.downloadUrl = url;
+    obj.downloads = parsed.sources;
     $("#admOut").value = JSON.stringify(obj, null, 2) + ",";
     adminMsg(admCoverBlob ? "Snippet siap. Jangan lupa: unduh gambar cover-nya, upload ke assets/covers di GitHub, lalu tempel snippet ke games.json dan commit." : "Snippet siap. Salin, lalu tempel ke games.json di GitHub dan commit.", false);
   });
@@ -1072,8 +1155,9 @@
   });
 
   /* ---------- katalog dari games.json (diubah pemilik via GitHub) ----------
-     Format: array objek. Wajib: name, downloadUrl.
-     Opsional: category, developer, rating, downloads, size, mode,
+     Format: array objek. Wajib: name + downloads[] (sumber download)
+     atau downloadUrl lama. Opsional: category, developer, rating,
+     downloadCount, size, mode,
      description, cover (URL https atau assets/covers/…), screenshots
      (array URL https / assets/…), version, updatedAt, addedAt, android,
      ram, icon (nama Material Symbol), tags (array).
@@ -1086,14 +1170,48 @@
   function slugify(t){
     return t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "game";
   }
+  /* Sumber download: downloads: [{label,url,size,note,official}] maks. 8,
+     URL https host bebas. Format lama downloadUrl (Google Play) menjadi
+     satu sumber resmi berlabel Google Play. Jumlah unduhan: downloadCount,
+     atau downloads versi lama yang berupa teks ("500 jt+"). */
+  function normalizeSources(raw){
+    var out = [];
+    if(Array.isArray(raw.downloads)){
+      raw.downloads.forEach(function(s){
+        if(out.length >= 8 || !s) return;
+        var url = String((typeof s === "string" ? s : (s.url || s.link)) || "").trim();
+        if(!validHttpsUrl(url)) return;
+        var label = typeof s === "string" ? "" : String(s.label || s.name || "").trim();
+        out.push({
+          label: (label || hostOf(url) || "Download").slice(0, 60),
+          url: url,
+          size: typeof s === "string" ? "" : String(s.size || "").trim().slice(0, 30),
+          note: typeof s === "string" ? "" : String(s.note || "").trim().slice(0, 120),
+          official: typeof s === "string" ? false : s.official === true
+        });
+      });
+    }
+    if(!out.length){
+      var legacy = String(raw.downloadUrl || raw.url || raw.link || "").trim();
+      if(validHttpsUrl(legacy)){
+        var isPlay = hostOf(legacy) === "play.google.com";
+        out.push({ label: isPlay ? "Google Play" : (hostOf(legacy) || "Download"),
+          url: legacy, size: "", note: "", official: isPlay });
+      }
+    }
+    return out;
+  }
   function normalizeGame(raw){
     if(!raw || typeof raw !== "object") return null;
     var name = String(raw.name || "").trim();
-    var url = String(raw.downloadUrl || raw.url || raw.link || "").trim();
-    if(!name || !validPlayUrl(url)) return null; /* hanya link Google Play resmi */
+    var sources = normalizeSources(raw);
+    if(!name || !sources.length) return null;
     var genre = String(raw.category || raw.genre || "Lainnya").trim() || "Lainnya";
     var icon = String(raw.icon || "").trim();
     if(!/^[a-z0-9_]+$/.test(icon)) icon = CATEGORY_ICONS[genre] || "sports_esports";
+    var count = raw.downloadCount != null && String(raw.downloadCount).trim()
+      ? String(raw.downloadCount).trim()
+      : (typeof raw.downloads === "string" && raw.downloads.trim() ? raw.downloads.trim() : "\u2014");
     return {
       id: slugify(String(raw.id || name)),
       name: name,
@@ -1102,7 +1220,7 @@
       icon: icon,
       rating: raw.rating != null && String(raw.rating).trim() ? String(raw.rating).trim() : "\u2014",
       reviews: raw.reviews != null ? String(raw.reviews).trim() : "",
-      downloads: raw.downloads != null && String(raw.downloads).trim() ? String(raw.downloads).trim() : "\u2014",
+      downloads: count,
       size: raw.size != null ? String(raw.size).trim() : "",
       mode: String(raw.mode || "Android").trim() || "Android",
       cover: validImageSrc(raw.cover) ? String(raw.cover).trim() : "",
@@ -1115,7 +1233,9 @@
       ram: raw.ram != null ? String(raw.ram).trim() : "",
       desc: String(raw.description || raw.desc || "").trim(),
       tags: Array.isArray(raw.tags) ? raw.tags.map(String) : [genre],
-      url: url
+      sources: sources,
+      hasOfficial: sources.some(function(s){ return s.official; }),
+      url: sources[0].url
     };
   }
   function refreshCatalog(){
@@ -1259,7 +1379,7 @@
   var shareSiteBtn = $("#shareSite");
   if(shareSiteBtn) shareSiteBtn.addEventListener("click", function(){
     var data = { title: "indxgams — Download Game Android",
-      text: "Download game Android dengan link resmi Google Play.",
+      text: "Download game Android pilihan.",
       url: "https://hangxn.github.io/indxgams/" };
     if(navigator.share){
       navigator.share(data).catch(function(err){
@@ -1308,7 +1428,7 @@
     }
   }
   function shareGame(g){
-    var data = { title: g.name + " — indxgams", text: "Download " + g.name + " dari Google Play resmi lewat indxgams.", url: g.url };
+    var data = { title: g.name + " — indxgams", text: "Download " + g.name + " lewat indxgams.", url: g.url };
     if(navigator.share){
       navigator.share(data).catch(function(err){
         if(err && err.name === "AbortError") return;
@@ -1348,12 +1468,14 @@
           '<span class="hero-chip"><span class="ms fill" aria-hidden="true">today</span>Pilihan hari ini • ' + esc(g.genre) + '</span>' +
           '<h3>' + esc(g.name) + '</h3><p>' + esc(g.desc) + '</p>' +
           '<div class="spot-actions">' +
-            '<a class="btn btn-filled" href="' + esc(g.url) + '" target="_blank" rel="noopener noreferrer"><span class="ms" aria-hidden="true">download</span>' + esc(downloadLabel(g)) + '</a>' +
+            primaryDownloadHTML(g, "btn btn-filled") +
             '<button class="btn btn-tonal" type="button" id="spotDetail"><span class="ms" aria-hidden="true">info</span>Lihat detail</button>' +
           '</div>' +
         '</div></article>';
     var b = $("#spotDetail");
     if(b) b.addEventListener("click", function(){ openDetail(g.id); });
+    var dlb = host.querySelector("[data-dl-open]");
+    if(dlb) dlb.addEventListener("click", function(){ openDetail(g.id, false, true); });
   }
   function buildTrending(){
     var rail = $("#trendRail"); if(!rail) return;
