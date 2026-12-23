@@ -3,7 +3,7 @@
 
   /* Katalog sengaja dikosongkan: tidak ada game bawaan.
      Satu-satunya sumber game adalah games.json, yang hanya bisa diubah
-     pemilik indxgams (akun GitHub hangxn) lewat Panel Admin. */
+     pemilik (akun GitHub hangxn) lewat Panel Admin. */
   var BUILTIN_GAMES = [];
 
   var GAMES = BUILTIN_GAMES.slice();
@@ -130,7 +130,7 @@
   function safeSaveList(key, arr){
     try { localStorage.setItem(key, JSON.stringify(arr)); } catch(err){}
   }
-  /* Link download hanya boleh Google Play resmi — menegakkan klaim "100% link resmi". */
+  /* Link download hanya boleh Google Play resmi. */
   function validPlayUrl(url){
     try {
       var u = new URL(String(url || "").trim());
@@ -289,7 +289,7 @@
           '<div class="empty">' +
             '<span class="empty-art" aria-hidden="true"><span class="ms fill">sports_esports</span></span>' +
             "<h3>Memuat katalog\u2026</h3>" +
-            "<p>Mengambil daftar game terbaru indxgams.</p>" +
+            "<p>Mengambil daftar game terbaru.</p>" +
           "</div>";
         return;
       }
@@ -303,7 +303,7 @@
               '<span class="ms fill empty-badge b3">sports_soccer</span>' +
             "</span>" +
             "<h3>Katalog sedang disiapkan</h3>" +
-            "<p>Pemilik indxgams menambahkan game satu per satu. Game pertama yang ditambahkan akan langsung tampil di sini, lengkap dengan tombol download ke Google Play resmi.</p>" +
+            "<p>Game pertama akan langsung tampil di sini.</p>" +
             '<button class="btn btn-tonal btn-small" id="emptyAdmin" type="button"><span class="ms" aria-hidden="true">lock</span>Panel pemilik</button>' +
           "</div>";
         return;
@@ -423,7 +423,7 @@
     }
     $("#catalogSub").textContent = state.favOnly
       ? "Game yang kamu simpan dengan ikon hati."
-      : "Game pilihan pemilik indxgams, siap di-download dari Google Play.";
+      : "Game pilihan, siap di-download dari Google Play.";
     moveNavIndicator();
   }
   function showFavorites(){
@@ -462,7 +462,7 @@
       $("#chart").innerHTML =
         '<div class="chart-empty"><span class="ms" aria-hidden="true">leaderboard</span>' +
         "<p>" + (catalogLoaded
-          ? "Belum ada game di Top Chart. Peringkat akan muncul setelah pemilik indxgams menambahkan game."
+          ? "Belum ada game di Top Chart."
           : "Memuat Top Chart\u2026") + "</p></div>";
       return;
     }
@@ -487,6 +487,122 @@
   /* ---------- detail dialog ---------- */
   var dialog = $("#dialog");
   var sheet = $("#sheet");
+
+  /* ---------- komentar per game: GitHub Issues hangxn/indxgams ----------
+     Situs statis tanpa backend: satu issue terbuka = satu komentar.
+     Issue dikenali dari label "game:<id>" atau awalan judul
+     "[game:<id>]" (label hanya terpasang bila sudah ada di repo).
+     Isi issue dirender sebagai teks polos ter-escape, bukan markdown,
+     jadi HTML/script dari komentar tidak pernah dieksekusi.
+     Moderasi pemilik: tutup/hapus issue di GitHub. */
+  var COMMENTS_API = "https://api.github.com/repos/hangxn/indxgams/issues?state=open&per_page=100&sort=created&direction=desc";
+  var COMMENTS_PAGE = "https://github.com/hangxn/indxgams/issues";
+  var commentsCache = {};
+  var commentsAbort = null;
+  function commentTitlePrefix(g){ return "[game:" + g.id + "]"; }
+  function writeCommentUrl(g){
+    return COMMENTS_PAGE + "/new?title=" + encodeURIComponent(commentTitlePrefix(g) + " Komentar: ") +
+      "&body=" + encodeURIComponent("Tulis komentarmu tentang " + g.name + " di sini.") +
+      "&labels=" + encodeURIComponent("game:" + g.id);
+  }
+  function commentsSkeletonHTML(){
+    return '<div class="comments-skeleton" role="status" aria-label="Memuat komentar"><span></span><span></span></div>';
+  }
+  function commentsHTML(g){
+    return '<section class="comments" aria-label="Komentar ' + esc(g.name) + '">' +
+      '<div class="comments-head"><h4 class="sheet-subhead">Komentar <span class="count-pill" id="commentsCount" hidden>0</span></h4>' +
+      '<button class="comments-refresh" id="commentsRefresh" type="button" aria-label="Muat ulang komentar" title="Muat ulang komentar"><span class="ms" aria-hidden="true">restart_alt</span></button></div>' +
+      '<div id="commentsList" aria-live="polite">' + commentsSkeletonHTML() + "</div>" +
+      '<a class="btn btn-tonal comments-write" href="' + esc(writeCommentUrl(g)) + '" target="_blank" rel="noopener noreferrer"><span class="ms" aria-hidden="true">rate_review</span>Tulis komentar</a>' +
+      '<p class="comments-note">Komentar memakai akun GitHub. Pemilik bisa menghapus komentar yang tidak pantas.</p>' +
+    "</section>";
+  }
+  function relativeTimeID(v){
+    var t = parseDateMs(v);
+    if(!t) return "";
+    var diff = Date.now() - t;
+    if(diff < 60000) return "baru saja";
+    var m = Math.floor(diff / 60000);
+    if(m < 60) return m + " menit lalu";
+    var h = Math.floor(m / 60);
+    if(h < 24) return h + " jam lalu";
+    var d = Math.floor(h / 24);
+    if(d < 30) return d + " hari lalu";
+    return formatDateID(v);
+  }
+  function commentItemHTML(issue, g){
+    var user = issue.user || {};
+    var login = String(user.login || "pengguna").slice(0, 60);
+    var avatar = String(user.avatar_url || "");
+    var avatarHTML = /^https:\/\/avatars\.githubusercontent\.com\//.test(avatar)
+      ? '<img class="comment-avatar" src="' + esc(avatar) + '" alt="" loading="lazy" decoding="async" width="36" height="36" />'
+      : '<span class="comment-avatar comment-avatar-fallback" aria-hidden="true"><span class="ms fill">account_circle</span></span>';
+    var title = String(issue.title || "");
+    var prefix = commentTitlePrefix(g);
+    if(title.indexOf(prefix) === 0) title = title.slice(prefix.length);
+    title = title.replace(/^\s*Komentar:\s*/i, "").trim().slice(0, 140);
+    var body = String(issue.body || "").trim().slice(0, 1000);
+    if(body === title) body = "";
+    var textHTML = (title ? '<p class="comment-title">' + esc(title) + "</p>" : "") +
+      (body ? '<p class="comment-text">' + esc(body) + "</p>" : "") ||
+      '<p class="comment-text">(tanpa isi)</p>';
+    var when = relativeTimeID(issue.created_at);
+    return '<article class="comment">' + avatarHTML +
+      '<div class="comment-main"><p class="comment-meta"><b>' + esc(login) + "</b>" +
+      (when ? "<span>" + esc(when) + "</span>" : "") + "</p>" + textHTML + "</div></article>";
+  }
+  function renderComments(g, issues){
+    if(sheet.getAttribute("data-game") !== g.id) return;
+    var list = $("#commentsList");
+    if(!list) return;
+    var count = $("#commentsCount");
+    if(count){ count.textContent = issues.length; count.hidden = false; }
+    list.innerHTML = issues.length
+      ? issues.map(function(issue){ return commentItemHTML(issue, g); }).join("")
+      : '<p class="comments-empty"><span class="ms fill" aria-hidden="true">rate_review</span>Belum ada komentar. Jadi yang pertama!</p>';
+  }
+  function renderCommentsError(g){
+    if(sheet.getAttribute("data-game") !== g.id) return;
+    var list = $("#commentsList");
+    if(!list) return;
+    var count = $("#commentsCount");
+    if(count) count.hidden = true;
+    list.innerHTML = '<div class="comments-error"><p><span class="ms fill" aria-hidden="true">error</span>Komentar gagal dimuat. Coba lagi sebentar lagi.</p>' +
+      '<div class="comments-error-actions">' +
+      '<button class="btn btn-tonal btn-small" type="button" data-comment-retry><span class="ms" aria-hidden="true">restart_alt</span>Coba lagi</button>' +
+      '<a class="btn btn-outline btn-small" href="' + COMMENTS_PAGE + '" target="_blank" rel="noopener noreferrer">Lihat di GitHub</a>' +
+      "</div></div>";
+  }
+  function loadComments(g, force){
+    if(!force && commentsCache[g.id]){ renderComments(g, commentsCache[g.id]); return; }
+    var list = $("#commentsList");
+    if(list) list.innerHTML = commentsSkeletonHTML();
+    if(commentsAbort) commentsAbort.abort();
+    if(!window.fetch){ renderCommentsError(g); return; }
+    var ctrl = window.AbortController ? new AbortController() : null;
+    commentsAbort = ctrl;
+    fetch(COMMENTS_API, {
+      headers: { "Accept": "application/vnd.github+json" },
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function(res){
+      if(!res.ok) throw new Error("http " + res.status);
+      return res.json();
+    }).then(function(data){
+      if(!Array.isArray(data)) throw new Error("bad data");
+      var label = "game:" + g.id, prefix = commentTitlePrefix(g);
+      var issues = data.filter(function(issue){
+        if(!issue || issue.pull_request) return false;
+        var labels = Array.isArray(issue.labels) ? issue.labels : [];
+        var byLabel = labels.some(function(l){ return l && l.name === label; });
+        return byLabel || String(issue.title || "").indexOf(prefix) === 0;
+      }).sort(function(a, b){ return parseDateMs(b.created_at) - parseDateMs(a.created_at); });
+      commentsCache[g.id] = issues;
+      renderComments(g, issues);
+    }).catch(function(err){
+      if(err && err.name === "AbortError") return;
+      renderCommentsError(g);
+    });
+  }
   function openDetail(id, keepOpen){
     var g = GAMES.filter(function(x){ return x.id === id; })[0];
     if(!g) return;
@@ -555,7 +671,7 @@
         '<h3 id="sheetTitle">' + esc(g.name) + "</h3>" +
         '<div class="dev"><span class="ms fill" aria-hidden="true">verified</span>' + esc(g.dev) + " \u2022 " + esc(g.genre) + "</div>" +
         statsHTML + ratingHTML + descHTML + tagsHTML + galleryHTML + infoHTML +
-        similarHTML(g) +
+        similarHTML(g) + commentsHTML(g) +
         '<p class="sheet-note"><span class="ms fill" aria-hidden="true">shield</span>Link resmi Google Play</p>' +
       "</div>" +
       '<div class="sheet-bar">' +
@@ -567,6 +683,9 @@
     $("#sheetFav").addEventListener("click", function(){ toggleFav(g.id); });
     $("#sheetFavBar").addEventListener("click", function(){ toggleFav(g.id); });
     $("#sheetShare").addEventListener("click", function(){ shareGame(g); });
+    var commentsRefresh = $("#commentsRefresh");
+    if(commentsRefresh) commentsRefresh.addEventListener("click", function(){ loadComments(g, true); });
+    loadComments(g);
     var more = $("#descMore");
     if(more) more.addEventListener("click", function(){
       var d = $("#sheetDesc");
@@ -578,6 +697,11 @@
     if(!keepOpen && !dialog.open) dialog.showModal();
   }
   sheet.addEventListener("click", function(e){
+    if(e.target.closest("[data-comment-retry]")){
+      var curRetry = GAMES.filter(function(x){ return x.id === sheet.getAttribute("data-game"); })[0];
+      if(curRetry) loadComments(curRetry, true);
+      return;
+    }
     var shot = e.target.closest("[data-shot]");
     if(shot){
       var cur = GAMES.filter(function(x){ return x.id === sheet.getAttribute("data-game"); })[0];
@@ -587,6 +711,7 @@
     var btn = e.target.closest("[data-similar]");
     if(btn){ openDetail(btn.getAttribute("data-similar"), true); sheet.scrollTop = 0; }
   });
+  dialog.addEventListener("close", function(){ if(commentsAbort) commentsAbort.abort(); });
   dialog.addEventListener("click", function(e){
     var rect = sheet.getBoundingClientRect();
     if(e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom){
@@ -1134,7 +1259,7 @@
   var shareSiteBtn = $("#shareSite");
   if(shareSiteBtn) shareSiteBtn.addEventListener("click", function(){
     var data = { title: "indxgams — Download Game Android",
-      text: "Katalog game Android pilihan pemilik indxgams. Semua tombol download menuju Google Play resmi.",
+      text: "Download game Android dengan link resmi Google Play.",
       url: "https://hangxn.github.io/indxgams/" };
     if(navigator.share){
       navigator.share(data).catch(function(err){
