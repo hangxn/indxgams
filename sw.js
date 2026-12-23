@@ -1,7 +1,7 @@
 /* indxgams service worker.
    Bump CACHE on every deploy that changes app.js/styles.css/index.html,
    otherwise cache-first assets can go stale against fresh HTML. */
-const CACHE = 'indxgams-v5';
+const CACHE = 'indxgams-v6';
 const CORE = [
   './',
   './index.html',
@@ -36,7 +36,7 @@ self.addEventListener('fetch', (event) => {
   const isData = url.pathname.endsWith('/games.json');
   const isCode = /\.(?:js|css)$/.test(url.pathname);
 
-  if (isPage || isData) {
+  if (isPage || isData || isCode) {
     // Network first, fall back to cache when offline.
     event.respondWith(
       fetch(event.request)
@@ -50,23 +50,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (isCode) {
-    // Stale-while-revalidate: instant from cache, refreshed in background,
-    // so a new deploy never pairs fresh HTML with stale JS/CSS for long.
-    event.respondWith(
-      caches.match(event.request).then((hit) => {
-        const network = fetch(event.request).then((res) => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE).then((cache) => cache.put(event.request, copy));
-          }
-          return res;
-        }).catch(() => hit);
-        return hit || network;
-      })
-    );
-    return;
-  }
 
   // Images and other static assets: cache first, then network (and store).
   event.respondWith(
