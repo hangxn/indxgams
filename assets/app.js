@@ -345,12 +345,13 @@
       btn.setAttribute("aria-label", (fav ? "Hapus " : "Simpan ") + (g ? g.name : "") + (fav ? " dari" : " ke") + " favorit");
       var ms = btn.querySelector(".ms"); if(ms) ms.classList.toggle("fill", fav);
     });
-    var big = $("#sheetFav");
-    if(big && dialog.open){
-      big.classList.toggle("on", fav);
-      big.setAttribute("aria-pressed", fav ? "true" : "false");
-      big.setAttribute("aria-label", (fav ? "Hapus dari" : "Simpan ke") + " favorit");
-      var bms = big.querySelector(".ms"); if(bms) bms.classList.toggle("fill", fav);
+    if(dialog.open){
+      document.querySelectorAll(".sheet-fav-btn").forEach(function(big){
+        big.classList.toggle("on", fav);
+        big.setAttribute("aria-pressed", fav ? "true" : "false");
+        big.setAttribute("aria-label", (fav ? "Hapus dari" : "Simpan ke") + " favorit");
+        var bms = big.querySelector(".ms"); if(bms) bms.classList.toggle("fill", fav);
+      });
     }
   }
   function toggleFav(id){
@@ -453,47 +454,74 @@
     var g = GAMES.filter(function(x){ return x.id === id; })[0];
     if(!g) return;
     var fav = state.favorites.has(g.id);
+    var cmp = state.compare.has(g.id);
+    var ratingNum = parseFloat(String(g.rating).replace(",",".")) || 0;
+    /* stats ringkas satu baris; field kosong disembunyikan */
+    var stats = [];
+    if(ratingNum > 0) stats.push({ icon:"star", cls:"fill star", val:g.rating, label:"Rating" });
+    if(g.downloads && g.downloads !== "\u2014") stats.push({ icon:"download", cls:"", val:g.downloads, label:"Unduhan" });
+    if(g.size) stats.push({ icon:"storage", cls:"", val:g.size, label:"Ukuran" });
+    else if(g.reviews) stats.push({ icon:"rate_review", cls:"", val:g.reviews, label:"Ulasan" });
+    if(g.mode && g.mode !== "Android") stats.push({ icon:"groups", cls:"", val:g.mode, label:"Mode" });
+    var statsHTML = stats.length
+      ? '<div class="sheet-stats">' + stats.map(function(st){
+          return '<div class="stat"><b><span class="ms ' + st.cls + '" aria-hidden="true">' + st.icon + "</span>" + esc(st.val) + "</b><small>" + st.label + "</small></div>";
+        }).join("") + "</div>"
+      : "";
+    var ratingHTML = ratingNum > 0
+      ? '<div class="rating-row"><div class="rating-bar" role="img" aria-label="Rating ' + esc(g.rating) + ' dari 5"><i style="width:' + Math.max(0, Math.min(100, ratingNum / 5 * 100)) + '%"></i></div><span>' + esc(g.rating) + " / 5</span></div>"
+      : "";
+    var longDesc = g.desc && g.desc.length > 170;
+    var descHTML = g.desc
+      ? '<p class="desc' + (longDesc ? " clamped" : "") + '" id="sheetDesc">' + esc(g.desc) + "</p>" +
+        (longDesc ? '<button class="desc-more" id="descMore" type="button" aria-expanded="false">Selengkapnya</button>' : "")
+      : "";
+    var seenTag = {};
+    var tags = g.tags.filter(function(t){
+      var k = String(t).trim().toLowerCase();
+      if(!k || k === g.genre.toLowerCase() || seenTag[k]) return false;
+      seenTag[k] = true; return true;
+    }).slice(0, 4);
+    var tagsHTML = tags.length
+      ? '<div class="tags">' + tags.map(function(t){ return '<span class="tag">' + esc(t) + "</span>"; }).join("") + "</div>"
+      : "";
+    function favBtn(id, cls){
+      return '<button class="' + cls + ' sheet-fav-btn' + (fav ? " on" : "") + '" id="' + id + '" type="button" aria-pressed="' + fav + '" aria-label="' + (fav ? "Hapus dari" : "Simpan ke") + ' favorit"><span class="ms' + (fav ? " fill" : "") + '" aria-hidden="true">favorite</span></button>';
+    }
     sheet.setAttribute("data-game", g.id);
     sheet.innerHTML =
       '<div class="sheet-cover' + (hasArt(g) ? "" : " plain") + '">' +
         coverImg(g, "sheet-cover-img") +
         (hasArt(g) ? "" : '<span class="big-icon" aria-hidden="true"><span class="ms fill" aria-hidden="true">' + esc(g.icon) + "</span></span>") +
+        '<span class="sheet-handle" aria-hidden="true"></span>' +
+        favBtn("sheetFav", "sheet-fav") +
         '<button class="icon-btn sheet-close" id="sheetClose" type="button" aria-label="Tutup detail"><span class="ms" aria-hidden="true">close</span></button>' +
       "</div>" +
       '<div class="sheet-body">' +
         '<h3 id="sheetTitle">' + esc(g.name) + "</h3>" +
-        '<div class="dev" style="margin-top:6px"><span class="ms fill" aria-hidden="true">verified</span>' + esc(g.dev) + " • " + esc(g.genre) + "</div>" +
-        '<div class="sheet-stats">' +
-          '<div class="stat"><b><span class="ms fill star" aria-hidden="true">star</span>' + esc(g.rating) + "</b><small>Rating Play</small></div>" +
-          (g.size
-            ? '<div class="stat"><b><span class="ms" aria-hidden="true">storage</span>' + esc(g.size) + "</b><small>Ukuran</small></div>"
-            : '<div class="stat"><b><span class="ms" aria-hidden="true">rate_review</span>' + esc(g.reviews || "\u2014") + "</b><small>Ulasan</small></div>") +
-          '<div class="stat"><b><span class="ms" aria-hidden="true">download</span>' + esc(g.downloads) + "</b><small>Unduhan</small></div>" +
-          '<div class="stat"><b><span class="ms" aria-hidden="true">groups</span>' + esc(g.mode) + "</b><small>Mode</small></div>" +
-        "</div>" +
-        '<p class="desc">' + esc(g.desc) + "</p>" +
-        '<div class="tags">' + g.tags.map(function(t){
-          return '<span class="tag"><span class="ms" aria-hidden="true">sell</span>' + esc(t) + "</span>";
-        }).join("") + "</div>" +
-        '<div class="sheet-actions">' +
-          '<a class="dl-btn" href="' + esc(g.url) + '" target="_blank" rel="noopener noreferrer"><span class="ms" aria-hidden="true">download</span>Download sekarang</a>' +
-          '<button class="fav-big' + (fav ? " on" : "") + '" id="sheetFav" type="button" aria-pressed="' + fav + '" aria-label="' + (fav ? "Hapus dari" : "Simpan ke") + ' favorit"><span class="ms' + (fav ? " fill" : "") + '" aria-hidden="true">favorite</span></button>' +
-        "</div>" +
-        '<div class="rating-bar" role="img" aria-label="Rating ' + esc(g.rating) + ' dari 5"><i style="width:' + Math.max(0, Math.min(100, (parseFloat(String(g.rating).replace(",",".")) || 0) / 5 * 100)) + '%"></i></div>' +
-        '<p class="rating-note">Rating ' + esc(g.rating) + ' dari 5 di Google Play</p>' +
-        '<div class="share-row">' +
-          '<button class="btn btn-tonal" id="sheetShare" type="button"><span class="ms" aria-hidden="true">share</span>Bagikan</button>' +
-          '<button class="btn btn-tonal" id="sheetCopy" type="button"><span class="ms" aria-hidden="true">link</span>Salin link</button>' +
-          '<button class="btn btn-tonal" id="sheetCompare" type="button" aria-pressed="' + state.compare.has(g.id) + '"><span class="ms" aria-hidden="true">compare_arrows</span>' + (state.compare.has(g.id) ? "Dipilih" : "Bandingkan") + '</button>' +
-        '</div>' +
+        '<div class="dev"><span class="ms fill" aria-hidden="true">verified</span>' + esc(g.dev) + " \u2022 " + esc(g.genre) + "</div>" +
+        statsHTML + ratingHTML + descHTML + tagsHTML +
         similarHTML(g) +
-        '<p class="sheet-note"><span class="ms fill" aria-hidden="true">shield</span>Gratis \u2022 Link download resmi dari pemilik indxgams</p>' +
+        '<p class="sheet-note"><span class="ms fill" aria-hidden="true">shield</span>Link resmi Google Play</p>' +
+      "</div>" +
+      '<div class="sheet-bar">' +
+        '<a class="dl-btn" href="' + esc(g.url) + '" target="_blank" rel="noopener noreferrer"><span class="ms" aria-hidden="true">download</span>Download</a>' +
+        favBtn("sheetFavBar", "bar-btn") +
+        '<button class="bar-btn" id="sheetShare" type="button" aria-label="Bagikan ' + esc(g.name) + '"><span class="ms" aria-hidden="true">share</span></button>' +
+        '<button class="bar-btn' + (cmp ? " on" : "") + '" id="sheetCompare" type="button" aria-pressed="' + cmp + '" aria-label="' + (cmp ? "Dipilih untuk dibandingkan" : "Bandingkan " + esc(g.name)) + '"><span class="ms" aria-hidden="true">compare_arrows</span></button>' +
       "</div>";
     $("#sheetClose").addEventListener("click", function(){ dialog.close(); });
     $("#sheetFav").addEventListener("click", function(){ toggleFav(g.id); });
+    $("#sheetFavBar").addEventListener("click", function(){ toggleFav(g.id); });
     $("#sheetShare").addEventListener("click", function(){ shareGame(g); });
-    $("#sheetCopy").addEventListener("click", function(){ copyText(g.url, "Link download " + g.name + " tersalin."); });
     $("#sheetCompare").addEventListener("click", function(){ toggleCompare(g.id); });
+    var more = $("#descMore");
+    if(more) more.addEventListener("click", function(){
+      var d = $("#sheetDesc");
+      var open = d.classList.toggle("clamped") === false;
+      more.textContent = open ? "Sembunyikan" : "Selengkapnya";
+      more.setAttribute("aria-expanded", open ? "true" : "false");
+    });
     if(!keepOpen) recordViewed(g.id);
     if(!keepOpen && !dialog.open) dialog.showModal();
   }
@@ -1105,7 +1133,8 @@
       var cur = sheet.getAttribute("data-game");
       var on2 = cur && state.compare.has(cur);
       sc.setAttribute("aria-pressed", on2 ? "true" : "false");
-      sc.innerHTML = icon("compare_arrows") + (on2 ? "Dipilih" : "Bandingkan");
+      sc.classList.toggle("on", !!on2);
+      sc.setAttribute("aria-label", on2 ? "Dipilih untuk dibandingkan" : "Bandingkan game ini");
     }
   }
   function syncCompareUI(){
@@ -1290,16 +1319,31 @@
     manifest.rel = "manifest"; manifest.href = "manifest.webmanifest";
     document.head.appendChild(manifest);
     if("serviceWorker" in navigator){
-      if(navigator.serviceWorker.controller){
-        var swUpdated = false;
-        navigator.serviceWorker.addEventListener("controllerchange", function(){
-          if(swUpdated) return; swUpdated = true;
+      /* HP yang masih memegang service worker lama (kode + katalog lama)
+         harus sembuh sendiri: cek update tiap muat, dan saat SW baru
+         mengambil alih, muat ulang otomatis SEKALI per sesi. Update
+         berikutnya di sesi yang sama cukup snackbar. */
+      var hadController = !!navigator.serviceWorker.controller;
+      var swHandled = false;
+      navigator.serviceWorker.addEventListener("controllerchange", function(){
+        if(!hadController || swHandled) return;
+        swHandled = true;
+        var reloaded = false;
+        try { reloaded = sessionStorage.getItem("indxgams-sw-reloaded-v6") === "1"; } catch(err){}
+        if(reloaded){
           toast("Versi baru indxgams tersedia.", "refresh", "Muat ulang", function(){ window.location.reload(); });
-        });
-      }
-      window.addEventListener("load", function(){
-        navigator.serviceWorker.register("sw.js").catch(function(){});
+          return;
+        }
+        try { sessionStorage.setItem("indxgams-sw-reloaded-v6", "1"); } catch(err){}
+        window.location.reload();
       });
+      function registerSW(){
+        navigator.serviceWorker.register("sw.js").then(function(reg){
+          if(reg && reg.update) reg.update().catch(function(){});
+        }).catch(function(){});
+      }
+      if(document.readyState === "complete") registerSW();
+      else window.addEventListener("load", registerSW);
     }
   }
 
