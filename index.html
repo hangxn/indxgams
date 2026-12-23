@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="dark" />
-<meta name="theme-color" content="#000000" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#1c1414" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; worker-src 'self'; manifest-src 'self'" />
 <link rel="canonical" href="https://hangxn.github.io/indxgams/" />
@@ -21,21 +21,17 @@
 <link rel="icon" href="data:," />
 <title>indxgams — Download Game Android</title>
 <meta name="description" content="indxgams: katalog download game Android populer. Semua tombol download menuju halaman resmi game-nya." />
+<script src="assets/theme-init.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="preload" as="image" href="assets/hero.webp" imagesrcset="assets/hero-768.webp 768w, assets/hero-1200.webp 1200w, assets/hero.webp 1600w" imagesizes="100vw" fetchpriority="high" />
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,0..1,0&icon_names=add,android,apps,arrow_back,arrow_forward,auto_awesome,bolt,castle,check,check_circle,close,compare_arrows,content_copy,data_object,delete,delete_sweep,download,edit,emoji_events,error,expand_more,favorite,grid_view,groups,help,history,home,info,install_mobile,key,leaderboard,link,local_fire_department,lock,lock_open,menu,more_vert,open_in_new,paragliding,payments,person,phone_android,play_arrow,rate_review,refresh,restart_alt,rocket_launch,search,search_off,sell,settings,share,shield,sports_esports,sports_soccer,star,storage,swords,target,thumb_up,today,touch_app,trending_up,verified,view_in_ar,visibility,visibility_off,warning,waves,whatshot,wifi,wifi_off&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,0..1,0&icon_names=add,android,apps,arrow_back,arrow_forward,auto_awesome,bolt,castle,check,check_circle,close,compare_arrows,content_copy,contrast,dark_mode,data_object,delete,delete_sweep,download,edit,emoji_events,error,expand_more,favorite,grid_view,groups,help,history,home,info,install_mobile,key,leaderboard,light_mode,link,local_fire_department,lock,lock_open,menu,more_vert,open_in_new,palette,paragliding,payments,person,phone_android,play_arrow,rate_review,refresh,restart_alt,rocket_launch,search,search_off,sell,settings,share,shield,sports_esports,sports_soccer,star,storage,swords,target,thumb_up,today,touch_app,trending_up,verified,view_in_ar,visibility,visibility_off,warning,waves,whatshot,wifi,wifi_off&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="assets/styles.css" />
 </head>
 <body>
 <a class="skip-link" href="#katalog">Langsung ke katalog</a>
 <div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="false"></div>
 <div class="offline-pill" id="offlinePill" hidden><span class="ms fill" aria-hidden="true">wifi_off</span>Kamu sedang offline — katalog tetap bisa dibuka.</div>
-<div class="aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
-<div class="vignette" aria-hidden="true"></div>
-<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
-<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
-<div class="grain" aria-hidden="true"></div>
 
 <header id="appHeader">
   <div class="wrap bar">
@@ -49,6 +45,9 @@
       <a href="#topchart"><span class="ms" aria-hidden="true">leaderboard</span>Top Chart</a>
     </nav>
     <button class="install-btn" id="installBtn" type="button" hidden><span class="ms" aria-hidden="true">install_mobile</span>Pasang aplikasi</button>
+    <button class="icon-btn" id="themeOpen" aria-label="Pengaturan tema warna" title="Tema">
+      <span class="ms" aria-hidden="true">palette</span>
+    </button>
     <button class="icon-btn" id="favToggle" aria-label="Tampilkan game favorit" aria-pressed="false">
       <span class="ms" aria-hidden="true">favorite</span><span class="badge" id="favBadge">0</span>
     </button>
@@ -62,19 +61,16 @@
 
   <!-- HERO -->
   <div class="hero" id="hero">
-    <div class="hero-media" id="heroMedia">
+    <div class="hero-media">
       <img class="bg" src="assets/hero.webp" srcset="assets/hero-768.webp 768w, assets/hero-1200.webp 1200w, assets/hero.webp 1600w" sizes="100vw" width="1600" height="900" fetchpriority="high" decoding="async" alt="Ilustrasi para karakter game — mage, prajurit battle royale, pendekar anime, pemain bola, petualang blok, dan ksatria — memandang dunia game fantasi" />
     </div>
-    <span class="hero-orb o1" aria-hidden="true"></span>
-    <span class="hero-orb o2" aria-hidden="true"></span>
-    <span class="hero-orb o3" aria-hidden="true"></span>
     <div class="hero-in">
       <span class="hero-chip"><span class="ms fill" aria-hidden="true">phone_android</span>Khusus Android</span>
-      <h1><span class="word" style="--i:0">Main</span> <span class="word" style="--i:1">lebih</span> <span class="word" style="--i:2">seru,</span><br /><span class="word" style="--i:3">download</span> <span class="word grad" style="--i:4">lebih</span> <span class="word grad" style="--i:5">aman.</span></h1>
+      <h1>Main lebih seru,<br />download <span class="grad">lebih aman.</span></h1>
       <p>indxgams mengumpulkan game Android paling populer di Indonesia — dari MOBA sampai open-world anime — dan setiap tombol download-nya langsung menuju Google Play resmi.</p>
       <div class="hero-cta">
-        <a class="btn btn-filled ripple-host" href="#katalog"><span class="ms" aria-hidden="true">download</span>Jelajahi game</a>
-        <a class="btn btn-glass ripple-host" href="#topchart"><span class="ms" aria-hidden="true">trending_up</span>Lihat Top Chart</a>
+        <a class="btn btn-filled" href="#katalog"><span class="ms" aria-hidden="true">download</span>Jelajahi game</a>
+        <a class="btn btn-tonal" href="#topchart"><span class="ms" aria-hidden="true">trending_up</span>Lihat Top Chart</a>
       </div>
       <div class="hero-stats">
         <span><span class="ms fill" aria-hidden="true">sports_esports</span><span id="heroCount">10 game pilihan</span></span>
@@ -94,11 +90,10 @@
   <div class="recent-search" id="recentSearch" hidden></div>
   <div class="chips" id="chips" role="group" aria-label="Filter kategori"></div>
 
-  <div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker"></div></div>
 
   <!-- PILIHAN HARI INI + TREN -->
   <section id="spotlightSec" aria-label="Pilihan hari ini">
-    <div class="sec-head reveal">
+    <div class="sec-head">
       <h2><span class="bubble"><span class="ms fill" aria-hidden="true">today</span></span>Pilihan Hari Ini</h2>
       <p>Satu game pilihan yang berganti tiap hari. Besok giliran game lain.</p>
     </div>
@@ -106,9 +101,9 @@
   </section>
 
   <section id="trendingSec" aria-label="Sedang tren">
-    <div class="sec-head reveal">
+    <div class="sec-head">
       <h2><span class="bubble"><span class="ms fill" aria-hidden="true">local_fire_department</span></span>Sedang Tren</h2>
-      <p>Geser atau seret untuk melihat game yang lagi ramai dimainkan.</p>
+      <p>Geser untuk melihat game yang lagi ramai dimainkan.</p>
     </div>
     <div class="trend-rail" id="trendRail" aria-label="Daftar game sedang tren, bisa digeser"></div>
   </section>
@@ -145,37 +140,37 @@
 
   <!-- TOP CHART -->
   <section id="topchart">
-    <div class="sec-head reveal">
+    <div class="sec-head">
       <h2><span class="bubble"><span class="ms fill" aria-hidden="true">leaderboard</span></span>Top Chart</h2>
       <p>Lima game dengan unduhan terbanyak di katalog indxgams. Ketuk untuk lihat detailnya.</p>
     </div>
-    <div class="chart reveal" id="chart"></div>
+    <div class="chart" id="chart"></div>
   </section>
 
   <!-- CARA DOWNLOAD -->
   <section id="cara">
-    <div class="sec-head reveal">
+    <div class="sec-head">
       <h2><span class="bubble"><span class="ms fill" aria-hidden="true">download</span></span>Cara Download</h2>
       <p>Tiga langkah, langsung dari sumber resmi — tanpa APK mod, tanpa link mencurigakan.</p>
     </div>
     <div class="steps">
-      <article class="step reveal">
+      <article class="step">
         <div class="num"><span class="ms fill" aria-hidden="true">search</span></div>
         <h3>1. Pilih game favoritmu</h3>
         <p>Gunakan pencarian dan filter kategori untuk menemukan game yang cocok — MOBA, battle royale, RPG, sampai sepak bola.</p>
       </article>
-      <article class="step reveal">
+      <article class="step">
         <div class="num"><span class="ms fill" aria-hidden="true">touch_app</span></div>
         <h3>2. Ketuk tombol Download</h3>
         <p>Kamu akan diarahkan ke halaman resmi game tersebut di Google Play. Periksa nama developer-nya, lalu ketuk <b>Instal</b>.</p>
       </article>
-      <article class="step reveal">
+      <article class="step">
         <div class="num"><span class="ms fill" aria-hidden="true">sports_esports</span></div>
         <h3>3. Mainkan!</h3>
         <p>Beberapa game mengunduh data tambahan saat pertama dibuka. Pakai Wi-Fi dan siapkan ruang kosong yang cukup, lalu gas mabar.</p>
       </article>
     </div>
-    <div class="safety reveal">
+    <div class="safety">
       <span class="ms fill" aria-hidden="true">shield</span>
       <div>
         <h3>Kenapa harus dari Google Play?</h3>
@@ -186,10 +181,10 @@
 
   <!-- FAQ -->
   <section id="faq">
-    <div class="sec-head reveal">
+    <div class="sec-head">
       <h2><span class="bubble"><span class="ms fill" aria-hidden="true">help</span></span>Tanya Jawab</h2>
     </div>
-    <div class="faq reveal">
+    <div class="faq">
       <details>
         <summary>Apakah game di indxgams gratis?<span class="ms" aria-hidden="true">expand_more</span></summary>
         <p>Ya, semua game di katalog ini gratis di-download dan dimainkan. Sebagian menawarkan pembelian dalam aplikasi (skin, battle pass, dan sejenisnya) yang sifatnya opsional.</p>
@@ -243,6 +238,42 @@
   <button class="btn btn-filled btn-small" id="compareGo" type="button" disabled>Bandingkan</button>
   <button class="icon-btn" id="compareClear" type="button" aria-label="Bersihkan pilihan banding"><span class="ms" aria-hidden="true">close</span></button>
 </div>
+
+<dialog id="themeDialog" aria-labelledby="themeTitle">
+  <div class="sheet" id="themeSheet">
+    <div class="theme-body">
+      <h3 id="themeTitle"><span class="bubble"><span class="ms fill" aria-hidden="true">palette</span></span>Tema Warna</h3>
+      <p>Pilih warna utama dan mode tampilan. Seluruh situs langsung berubah dan pilihanmu tersimpan di browser ini.</p>
+      <div class="theme-group">
+        <h4>Warna utama</h4>
+        <div class="swatches" id="swatches" role="group" aria-label="Pilih warna utama">
+          <button class="swatch" type="button" data-seed="merah" aria-pressed="true"><span class="swatch-dot" style="background:#e50914"><span class="ms" aria-hidden="true">check</span></span>Merah</button>
+          <button class="swatch" type="button" data-seed="ungu" aria-pressed="false"><span class="swatch-dot" style="background:#7b1fa2"><span class="ms" aria-hidden="true">check</span></span>Ungu</button>
+          <button class="swatch" type="button" data-seed="biru" aria-pressed="false"><span class="swatch-dot" style="background:#1565c0"><span class="ms" aria-hidden="true">check</span></span>Biru</button>
+          <button class="swatch" type="button" data-seed="teal" aria-pressed="false"><span class="swatch-dot" style="background:#00897b"><span class="ms" aria-hidden="true">check</span></span>Teal</button>
+          <button class="swatch" type="button" data-seed="hijau" aria-pressed="false"><span class="swatch-dot" style="background:#2e7d32"><span class="ms" aria-hidden="true">check</span></span>Hijau</button>
+          <button class="swatch" type="button" data-seed="oranye" aria-pressed="false"><span class="swatch-dot" style="background:#e65100"><span class="ms" aria-hidden="true">check</span></span>Oranye</button>
+          <button class="swatch" type="button" data-seed="pink" aria-pressed="false"><span class="swatch-dot" style="background:#c2185b"><span class="ms" aria-hidden="true">check</span></span>Pink</button>
+          <label class="swatch swatch-custom" id="customSwatch" data-selected="false">
+            <span class="swatch-dot"><span class="ms" aria-hidden="true">check</span><input type="color" id="customColor" value="#e50914" aria-label="Warna sendiri" /></span>Sendiri
+          </label>
+        </div>
+      </div>
+      <div class="theme-group">
+        <h4>Mode tampilan</h4>
+        <div class="segmented" role="group" aria-label="Pilih mode tampilan">
+          <button class="seg-btn" type="button" data-mode-choice="terang" aria-pressed="false"><span class="ms" aria-hidden="true">light_mode</span>Terang</button>
+          <button class="seg-btn" type="button" data-mode-choice="gelap" aria-pressed="true"><span class="ms" aria-hidden="true">dark_mode</span>Gelap</button>
+          <button class="seg-btn" type="button" data-mode-choice="sistem" aria-pressed="false"><span class="ms" aria-hidden="true">contrast</span>Sistem</button>
+        </div>
+      </div>
+      <p class="theme-note"><span class="ms fill" aria-hidden="true">info</span><span>Warna sendiri disesuaikan otomatis supaya teks tetap mudah dibaca di mode terang dan gelap.</span></p>
+      <div class="theme-actions">
+        <button class="btn btn-filled" type="button" id="themeClose">Selesai</button>
+      </div>
+    </div>
+  </div>
+</dialog>
 
 <dialog id="compareDialog" aria-labelledby="compareTitle">
   <div class="sheet compare-sheet" id="compareSheet"></div>
