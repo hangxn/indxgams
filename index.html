@@ -6,26 +6,26 @@
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#1c1414" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; worker-src 'self'; manifest-src 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; connect-src 'self' https://api.github.com; base-uri 'self'; form-action 'self'; object-src 'none'; worker-src 'self'; manifest-src 'self'" />
 <link rel="canonical" href="https://hangxn.github.io/indxgams/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="indxgams" />
 <meta property="og:title" content="indxgams — Download Game Android" />
-<meta property="og:description" content="Katalog game Android pilihan pemilik indxgams. Semua tombol download menuju Google Play resmi." />
+<meta property="og:description" content="Download game Android dengan link resmi Google Play." />
 <meta property="og:url" content="https://hangxn.github.io/indxgams/" />
 <meta property="og:image" content="https://hangxn.github.io/indxgams/assets/hero.webp" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="indxgams — Download Game Android" />
-<meta name="twitter:description" content="Katalog game Android pilihan pemilik indxgams. Download aman dari Google Play resmi." />
+<meta name="twitter:description" content="Download game Android dengan link resmi Google Play." />
 <meta name="twitter:image" content="https://hangxn.github.io/indxgams/assets/hero.webp" />
 <link rel="icon" href="data:," />
 <title>indxgams — Download Game Android</title>
-<meta name="description" content="indxgams: katalog download game Android pilihan pemiliknya. Semua tombol download menuju halaman resmi game-nya di Google Play." />
-<script src="assets/theme-init.js?v=9"></script>
+<meta name="description" content="Download game Android dengan link resmi Google Play." />
+<script src="assets/theme-init.js?v=10"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,0..1,0&icon_names=add_photo_alternate,apps,arrow_upward,auto_awesome,calendar_month,castle,category,check,check_circle,chevron_left,chevron_right,close,content_copy,contrast,dark_mode,data_object,delete_sweep,download,error,expand_more,favorite,grid_view,groups,help,history,home,image,info,key,leaderboard,light_mode,link,local_fire_department,lock,lock_open,memory,new_releases,open_in_new,palette,paragliding,phone_android,photo_library,rate_review,restart_alt,search,search_off,share,shield,sports_esports,sports_soccer,star,storage,swords,target,today,touch_app,trending_up,update,upload,verified,view_in_ar,visibility,visibility_off,wifi,wifi_off&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="assets/styles.css?v=9" />
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,0..1,0&icon_names=account_circle,add_photo_alternate,apps,arrow_upward,auto_awesome,calendar_month,castle,category,check,check_circle,chevron_left,chevron_right,close,content_copy,contrast,dark_mode,data_object,delete_sweep,download,error,expand_more,favorite,grid_view,groups,help,history,home,image,info,key,leaderboard,light_mode,link,local_fire_department,lock,lock_open,memory,new_releases,open_in_new,palette,paragliding,phone_android,photo_library,rate_review,restart_alt,search,search_off,share,shield,sports_esports,sports_soccer,star,storage,swords,target,today,touch_app,trending_up,update,upload,verified,view_in_ar,visibility,visibility_off,wifi,wifi_off&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/styles.css?v=10" />
 </head>
 <body>
 <a class="skip-link" href="#katalog">Langsung ke katalog</a>
@@ -64,16 +64,14 @@
   <!-- HERO -->
   <div class="hero" id="hero">
     <div class="hero-in">
-      <span class="hero-chip"><span class="ms fill" aria-hidden="true">phone_android</span>Khusus Android</span>
-      <h1>Main lebih seru,<br />download <span class="grad">lebih aman.</span></h1>
-      <p>Game Android pilihan yang ditambahkan pemilik indxgams satu per satu — semua tombol download menuju Google Play resmi.</p>
+      <h1>Download game <span class="grad">Android</span></h1>
+      <p>Game pilihan dengan link resmi Google Play.</p>
       <div class="hero-cta">
         <a class="btn btn-filled" href="#katalog"><span class="ms" aria-hidden="true">download</span>Jelajahi game</a>
         <a class="btn btn-tonal" href="#topchart"><span class="ms" aria-hidden="true">trending_up</span>Top Chart</a>
       </div>
       <div class="hero-stats">
         <span><span class="ms fill" aria-hidden="true">sports_esports</span><span id="heroCount">0 game</span></span>
-        <span><span class="ms fill" aria-hidden="true">verified</span>100% link resmi</span>
       </div>
     </div>
   </div>
@@ -134,7 +132,7 @@
           <option value="ukuran">Ukuran terkecil</option>
         </select>
       </label>
-      <p id="catalogSub">Game pilihan pemilik indxgams, siap di-download dari Google Play.</p>
+      <p id="catalogSub">Game pilihan, siap di-download dari Google Play.</p>
     </div>
     <p class="result-count" id="resultCount" aria-live="polite"></p>
     <div class="grid" id="grid"></div>
@@ -189,7 +187,7 @@
     <div class="faq">
       <details>
         <summary>Apakah game di indxgams gratis?<span class="ms" aria-hidden="true">expand_more</span></summary>
-        <p>Game yang ditambahkan pemilik indxgams diarahkan ke halaman resminya di Google Play. Di sana kamu bisa melihat apakah game-nya gratis atau berbayar, termasuk pembelian dalam aplikasi yang sifatnya opsional.</p>
+        <p>Setiap game diarahkan ke halaman resminya di Google Play. Di sana kamu bisa melihat apakah game-nya gratis atau berbayar.</p>
       </details>
       <details>
         <summary>Kenapa tombol download membuka Google Play?<span class="ms" aria-hidden="true">expand_more</span></summary>
@@ -201,7 +199,7 @@
       </details>
       <details>
         <summary>Rating dan jumlah unduhan dari mana?<span class="ms" aria-hidden="true">expand_more</span></summary>
-        <p>Rating dan jumlah unduhan dicantumkan pemilik indxgams saat menambahkan game, berdasarkan halaman Google Play masing-masing game. Angka bisa berubah seiring waktu — angka terbaru selalu bisa kamu lihat di Play Store.</p>
+        <p>Rating dan jumlah unduhan diambil dari halaman Google Play masing-masing game. Angka terbaru selalu bisa kamu lihat di Play Store.</p>
       </details>
     </div>
   </section>
@@ -223,7 +221,7 @@
       <button class="foot-share" id="shareSite" type="button"><span class="ms" aria-hidden="true">share</span>Bagikan situs</button>
     </nav>
   </div>
-  <div class="wrap"><small>© 2026 indxgams • Versi 2.5 • Terakhir diperbarui 23 Desember 2026 • Link download menuju Google Play resmi</small></div>
+  <div class="wrap"><small>© 2026 indxgams • Versi 2.6 • Terakhir diperbarui 23 Desember 2026 • Link download menuju Google Play resmi</small></div>
 </footer>
 
 <nav class="bottom-nav" id="bottomNav" aria-label="Navigasi bawah">
@@ -297,7 +295,7 @@
     <div class="lock-view" id="lockView">
       <div class="lock-orb" aria-hidden="true"><span class="ms fill" aria-hidden="true">lock</span></div>
       <h3 id="lockTitle">Panel Privasi</h3>
-      <p>Area khusus pemilik indxgams. Masukkan sandi untuk membuka panel admin.</p>
+      <p>Area khusus pemilik. Masukkan sandi untuk membuka panel admin.</p>
       <form class="lock-form" id="lockForm" novalidate>
         <div class="pass-wrap">
           <span class="ms lead" aria-hidden="true">key</span>
@@ -315,6 +313,7 @@
         <button class="lock-again" type="button" id="adminLockAgain"><span class="ms fill" aria-hidden="true">lock</span>Kunci panel</button>
       </div>
       <p>Upload link game di indxgams <b>hanya bisa dilakukan pemilik situs</b> (akun GitHub <b>hangxn</b>). Katalog indxgams <b>hanya diisi dari file games.json</b> di repo — dan hanya pemilik repo yang bisa mengubah file itu. Pengunjung tidak bisa menambah game dari halaman ini.</p>
+      <p><b>Komentar pengunjung</b> masuk sebagai issue di GitHub repo indxgams. Untuk moderasi, tutup atau hapus issue komentar yang tidak pantas di <a href="https://github.com/hangxn/indxgams/issues" target="_blank" rel="noopener noreferrer">github.com/hangxn/indxgams/issues</a> — komentar yang issue-nya ditutup tidak tampil lagi di situs.</p>
       <p id="adminCatalogHint"><b>Katalog saat ini kosong.</b> Game pertama yang kamu buat snippet-nya di bawah, lalu kamu tempel dan commit ke <b>games.json</b> di GitHub, akan langsung tampil di katalog. Tambahkan game berikutnya satu per satu dengan cara yang sama.</p>
       <ol class="admin-steps">
         <li><span class="n">1</span><span>Isi form di bawah. Kalau upload gambar cover, ketuk <b>Unduh gambar teroptimasi</b> — gambar otomatis dikecilkan di browser ini.</span></li>
@@ -421,6 +420,6 @@
   </div>
 </dialog>
 
-<script src="assets/app.js?v=9" defer></script>
+<script src="assets/app.js?v=10" defer></script>
 </body>
 </html>
