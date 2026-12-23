@@ -1,6 +1,6 @@
 # indxgams 🎮
 
-Website download game Android bertema **hitam-merah** dengan sentuhan **liquid glass** dan animasi smooth, dibuat oleh [hangxn](https://github.com/hangxn).
+Website download game Android berdesain **Material Design 3** murni Google, ringan, tanpa efek glass/blur, tema warna bisa diganti di situs, dibuat oleh [hangxn](https://github.com/hangxn).
 
 🌐 **Live:** https://hangxn.github.io/indxgams/
 
@@ -16,7 +16,7 @@ Website download game Android bertema **hitam-merah** dengan sentuhan **liquid g
 
 ## Katalog
 
-Mobile Legends, PUBG Mobile, Genshin Impact, Free Fire MAX, Roblox, COD Mobile Garena, eFootball, Honkai: Star Rail, Clash of Clans, dan Wuthering Waves.
+Katalog diisi pemilik situs satu per satu lewat `games.json`.
 
 Semua tombol **Download** menuju halaman Google Play resmi masing-masing game — situs ini tidak menyimpan file APK. Link download dari `games.json` divalidasi hanya boleh ke `play.google.com`.
 

@@ -1,7 +1,7 @@
 /* indxgams service worker.
    Bump CACHE on every deploy that changes app.js/styles.css/index.html,
    otherwise cache-first assets can go stale against fresh HTML. */
-const CACHE = 'indxgams-v4';
+const CACHE = 'indxgams-v5';
 const CORE = [
   './',
   './index.html',
